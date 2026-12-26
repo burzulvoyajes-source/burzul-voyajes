@@ -2,11 +2,13 @@ import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
-import { buildWhatsAppUrl, PACKAGES, PRICE_NOTE } from '../data/voyajesData';
+import { usePricing } from '../context/PricingContext';
+import { buildWhatsAppUrl, PRICE_NOTE } from '../data/voyajesData';
 
 export default function PackageDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const pkg = PACKAGES.find((item) => item.slug === slug);
+  const { packages } = usePricing();
+  const pkg = packages.find((item) => item.slug === slug);
 
   if (!pkg) {
     return <Navigate to="/packages" replace />;

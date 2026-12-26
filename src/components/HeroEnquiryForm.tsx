@@ -1,5 +1,6 @@
 import { CheckCircle2, MessageCircle } from 'lucide-react';
 import { FormEvent, useState } from 'react';
+import { submitEnquiryToFirestore } from '../context/PricingContext';
 import {
   BRAND,
   buildWhatsAppUrl,
@@ -60,6 +61,19 @@ export default function HeroEnquiryForm() {
 
     const whatsappUrl = buildWhatsAppUrl(message);
     setLastUrl(whatsappUrl);
+
+    // Quietly save a backup copy inside Admin Enquiries Inbox (Firestore)
+    void submitEnquiryToFirestore({
+      name: name.trim(),
+      phone: phone.trim(),
+      destination,
+      hotelCategory,
+      vehicle,
+      travelDate: travelDate.trim(),
+      guests: guests.trim() || '2',
+      message: 'Quick enquiry from Home banner form',
+      source: 'hero-form',
+    });
 
     // Quietly back up to Netlify Forms without blocking WhatsApp
     try {

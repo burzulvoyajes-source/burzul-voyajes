@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "PackageRate": {
+      "title": "PackageRate",
+      "description": "Live dynamic pricing and availability flags for a tour package, publicly readable and editable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Package slug matching document ID."
+        },
+        "priceAmount": {
+          "type": "number",
+          "description": "Indicative selling price in INR."
+        },
+        "priceUnit": {
+          "type": "string",
+          "enum": ["per person", "per couple"],
+          "description": "Pricing unit label."
+        },
+        "onRequest": {
+          "type": "boolean",
+          "description": "When true, displays Price on request instead of numeric rate."
+        },
+        "seasonTag": {
+          "type": "string",
+          "enum": ["Normal", "Peak Season", "Snow Season"],
+          "description": "Active seasonal pricing label."
+        },
+        "customNote": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Optional short note shown with the price."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last rate update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who last updated the rate."
+        }
+      },
+      "required": ["slug", "priceAmount", "priceUnit", "onRequest", "seasonTag", "customNote", "updatedAt", "updatedBy"]
+    },
+    "PricingSettings": {
+      "title": "PricingSettings",
+      "description": "Global seasonal hike adjustments for hotels, cabs, and meals.",
+      "type": "object",
+      "properties": {
+        "activeSeason": {
+          "type": "string",
+          "enum": ["Normal", "Peak Season", "Snow Season"],
+          "description": "Current active Kashmir season preset."
+        },
+        "hotelHikePercent": {
+          "type": "number",
+          "description": "Global hotel adjustment percentage."
+        },
+        "cabHikePercent": {
+          "type": "number",
+          "description": "Global cab adjustment percentage."
+        },
+        "mealHikePercent": {
+          "type": "number",
+          "description": "Global meal adjustment percentage."
+        },
+        "snowBannerNote": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Optional short seasonal banner notice shown on site."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last settings update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who last updated settings."
+        }
+      },
+      "required": ["activeSeason", "hotelHikePercent", "cabHikePercent", "mealHikePercent", "snowBannerNote", "updatedAt", "updatedBy"]
+    },
+    "CostingPreset": {
+      "title": "CostingPreset",
+      "description": "Confidential internal package costing sheet accessible only to verified admins.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Associated package slug."
+        },
+        "packageTitle": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display title of package."
+        },
+        "nights": {
+          "type": "number",
+          "description": "Number of nights."
+        },
+        "hotelPerNight": {
+          "type": "number",
+          "description": "Hotel room rate per night in INR."
+        },
+        "mealPerPersonPerDay": {
+          "type": "number",
+          "description": "Meal cost per person per day in INR."
+        },
+        "cabPerDay": {
+          "type": "number",
+          "description": "Cab cost per day in INR."
+        },
+        "extrasTotal": {
+          "type": "number",
+          "description": "Total fixed extras like shikara or permits in INR."
+        },
+        "guests": {
+          "type": "number",
+          "description": "Number of guests used for calculation."
+        },
+        "marginPercent": {
+          "type": "number",
+          "description": "Agency profit margin percentage."
+        },
+        "calculatedPrice": {
+          "type": "number",
+          "description": "Resulting rounded selling price in INR."
+        },
+        "priceUnit": {
+          "type": "string",
+          "enum": ["per person", "per couple"],
+          "description": "Selling price unit."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last costing save."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who saved costing sheet."
+        }
+      },
+      "required": [
+        "slug",
+        "packageTitle",
+        "nights",
+        "hotelPerNight",
+        "mealPerPersonPerDay",
+        "cabPerDay",
+        "extrasTotal",
+        "guests",
+        "marginPercent",
+        "calculatedPrice",
+        "priceUnit",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer trip enquiry submitted from public forms; write-only for guests and read/manage-only for admins.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Guest full name."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Guest phone or WhatsApp number."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional guest email address."
+        },
+        "destination": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Selected package or destination."
+        },
+        "hotelCategory": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Selected hotel category."
+        },
+        "vehicle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Selected vehicle preference."
+        },
+        "travelDate": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Preferred travel date."
+        },
+        "guests": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Number of guests."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional notes from guest."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["hero-form", "contact-form"],
+          "description": "Origin form identifier."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "booked", "closed"],
+          "description": "Admin follow-up status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of enquiry submission."
+        }
+      },
+      "required": [
+        "name",
+        "phone",
+        "email",
+        "destination",
+        "hotelCategory",
+        "vehicle",
+        "travelDate",
+        "guests",
+        "message",
+        "source",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Explicit RBAC record granting admin privileges.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Verified email of admin."
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who granted access."
+        }
+      },
+      "required": ["email", "addedAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/packageRates/{packageSlug}": {
+      "schema": { "$ref": "#/entities/PackageRate" },
+      "description": "Publicly readable live package prices updated only by verified admins."
+    },
+    "/pricingSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PricingSettings" },
+      "description": "Global seasonal rate settings document ('current')."
+    },
+    "/costingPresets/{presetId}": {
+      "schema": { "$ref": "#/entities/CostingPreset" },
+      "description": "Confidential internal package costing calculator records (admin only)."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "PII-isolated customer trip enquiries (public create, admin-only read/update/delete)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role assignment records."
+    }
+  }
+}

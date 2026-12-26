@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import SocialLinks from '../components/SocialLinks';
+import { submitEnquiryToFirestore } from '../context/PricingContext';
 import {
   BRAND,
   buildWhatsAppUrl,
@@ -112,6 +113,20 @@ export default function ContactPage() {
     };
 
     const whatsappUrl = buildWhatsAppUrl(buildSubmittedWhatsAppText(entry));
+
+    // Quietly save a backup copy inside Admin Enquiries Inbox (Firestore)
+    void submitEnquiryToFirestore({
+      name: entry.name,
+      phone: entry.phone,
+      email: entry.email,
+      destination: entry.packageTitle,
+      hotelCategory,
+      vehicle,
+      travelDate: entry.travelDate,
+      guests: entry.guests,
+      message: entry.message,
+      source: 'contact-form',
+    });
 
     // Quietly back up the enquiry to Netlify Forms without blocking WhatsApp
     try {

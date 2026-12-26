@@ -64,8 +64,14 @@ export default function Footer() {
           </a>
         </div>
 
-        <div className="md:col-span-12 md:pt-4 md:border-t md:border-white/15">
+        <div className="md:col-span-12 md:pt-4 md:border-t md:border-white/15 flex flex-wrap items-center justify-between gap-2">
           <p className="font-body text-body-sm text-white/75">{BRAND.footerCredit}</p>
+          <Link
+            to="/admin"
+            className="font-body text-body-sm text-white/60 hover:text-gold transition-colors"
+          >
+            Admin Rate Manager
+          </Link>
         </div>
       </div>
     </footer>

@@ -1,0 +1,326 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdminEmail() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'hashirafnan45@gmail.com' ||
+        request.auth.token.email == 'burzulvoyajes@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdminEmail() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validators (Anti-Update-Gap)
+    function isValidPackageRate(data, packageSlug) {
+      return data.keys().hasAll([
+        'slug',
+        'priceAmount',
+        'priceUnit',
+        'onRequest',
+        'seasonTag',
+        'customNote',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'slug',
+        'priceAmount',
+        'priceUnit',
+        'onRequest',
+        'seasonTag',
+        'customNote',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 &&
+      data.slug.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.slug == packageSlug &&
+      data.priceAmount is number && data.priceAmount >= 0 && data.priceAmount <= 500000 &&
+      data.priceUnit is string && data.priceUnit in ['per person', 'per couple'] &&
+      data.onRequest is bool &&
+      data.seasonTag is string && data.seasonTag in ['Normal', 'Peak Season', 'Snow Season'] &&
+      data.customNote is string && data.customNote.size() <= 180 &&
+      data.updatedAt is timestamp &&
+      data.updatedBy is string && data.updatedBy.size() <= 128 &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    function isValidPricingSettings(data) {
+      return data.keys().hasAll([
+        'activeSeason',
+        'hotelHikePercent',
+        'cabHikePercent',
+        'mealHikePercent',
+        'snowBannerNote',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'activeSeason',
+        'hotelHikePercent',
+        'cabHikePercent',
+        'mealHikePercent',
+        'snowBannerNote',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.activeSeason is string && data.activeSeason in ['Normal', 'Peak Season', 'Snow Season'] &&
+      data.hotelHikePercent is number && data.hotelHikePercent >= -50 && data.hotelHikePercent <= 200 &&
+      data.cabHikePercent is number && data.cabHikePercent >= -50 && data.cabHikePercent <= 200 &&
+      data.mealHikePercent is number && data.mealHikePercent >= -50 && data.mealHikePercent <= 200 &&
+      data.snowBannerNote is string && data.snowBannerNote.size() <= 180 &&
+      data.updatedAt is timestamp &&
+      data.updatedBy is string && data.updatedBy.size() <= 128 &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    function isValidCostingPreset(data, presetId) {
+      return data.keys().hasAll([
+        'slug',
+        'packageTitle',
+        'nights',
+        'hotelPerNight',
+        'mealPerPersonPerDay',
+        'cabPerDay',
+        'extrasTotal',
+        'guests',
+        'marginPercent',
+        'calculatedPrice',
+        'priceUnit',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'slug',
+        'packageTitle',
+        'nights',
+        'hotelPerNight',
+        'mealPerPersonPerDay',
+        'cabPerDay',
+        'extrasTotal',
+        'guests',
+        'marginPercent',
+        'calculatedPrice',
+        'priceUnit',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 &&
+      data.slug.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.slug == presetId &&
+      data.packageTitle is string && data.packageTitle.size() >= 1 && data.packageTitle.size() <= 120 &&
+      data.nights is number && data.nights >= 1 && data.nights <= 30 &&
+      data.hotelPerNight is number && data.hotelPerNight >= 0 && data.hotelPerNight <= 200000 &&
+      data.mealPerPersonPerDay is number && data.mealPerPersonPerDay >= 0 && data.mealPerPersonPerDay <= 20000 &&
+      data.cabPerDay is number && data.cabPerDay >= 0 && data.cabPerDay <= 100000 &&
+      data.extrasTotal is number && data.extrasTotal >= 0 && data.extrasTotal <= 200000 &&
+      data.guests is number && data.guests >= 1 && data.guests <= 40 &&
+      data.marginPercent is number && data.marginPercent >= 0 && data.marginPercent <= 100 &&
+      data.calculatedPrice is number && data.calculatedPrice >= 0 && data.calculatedPrice <= 1000000 &&
+      data.priceUnit is string && data.priceUnit in ['per person', 'per couple'] &&
+      data.updatedAt is timestamp &&
+      data.updatedBy is string && data.updatedBy.size() <= 128 &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+        'name',
+        'phone',
+        'email',
+        'destination',
+        'hotelCategory',
+        'vehicle',
+        'travelDate',
+        'guests',
+        'message',
+        'source',
+        'status',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name',
+        'phone',
+        'email',
+        'destination',
+        'hotelCategory',
+        'vehicle',
+        'travelDate',
+        'guests',
+        'message',
+        'source',
+        'status',
+        'createdAt'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+      data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30 &&
+      data.email is string && data.email.size() <= 120 &&
+      data.destination is string && data.destination.size() >= 1 && data.destination.size() <= 120 &&
+      data.hotelCategory is string && data.hotelCategory.size() <= 80 &&
+      data.vehicle is string && data.vehicle.size() <= 80 &&
+      data.travelDate is string && data.travelDate.size() <= 30 &&
+      data.guests is string && data.guests.size() >= 1 && data.guests.size() <= 20 &&
+      data.message is string && data.message.size() <= 600 &&
+      data.source is string && data.source in ['hero-form', 'contact-form'] &&
+      data.status is string && data.status in ['new', 'contacted', 'booked', 'closed'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'addedAt', 'addedBy']) &&
+      data.keys().hasOnly(['email', 'addedAt', 'addedBy']) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+      data.addedAt is timestamp &&
+      data.addedBy is string && data.addedBy.size() <= 128 &&
+      data.addedBy == request.auth.uid;
+    }
+
+    // Public Package Rates (Admin Write Only)
+    match /packageRates/{packageSlug} {
+      allow get: if isValidId(packageSlug);
+      allow list: if resource.data.slug is string;
+      allow create: if isVerifiedUser() &&
+        isValidId(packageSlug) &&
+        isValidPackageRate(incoming(), packageSlug) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(packageSlug) &&
+        isValidPackageRate(incoming(), packageSlug) &&
+        incoming().updatedAt == request.time &&
+        incoming().slug == existing().slug &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'priceAmount',
+          'priceUnit',
+          'onRequest',
+          'seasonTag',
+          'customNote',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(packageSlug) && isAdmin();
+    }
+
+    // Global Seasonal Pricing Settings (Public Single-Doc Read, Admin Write Only)
+    match /pricingSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'current';
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) && settingId == 'current' &&
+        isValidPricingSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) && settingId == 'current' &&
+        isValidPricingSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'activeSeason',
+          'hotelHikePercent',
+          'cabHikePercent',
+          'mealHikePercent',
+          'snowBannerNote',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Confidential Internal Costing Sheets (Admin Only)
+    match /costingPresets/{presetId} {
+      allow get: if isVerifiedUser() && isValidId(presetId) && isAdmin();
+      allow list: if isVerifiedUser() && resource.data.slug is string && isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(presetId) &&
+        isValidCostingPreset(incoming(), presetId) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(presetId) &&
+        isValidCostingPreset(incoming(), presetId) &&
+        incoming().updatedAt == request.time &&
+        incoming().slug == existing().slug &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'packageTitle',
+          'nights',
+          'hotelPerNight',
+          'mealPerPersonPerDay',
+          'cabPerDay',
+          'extrasTotal',
+          'guests',
+          'marginPercent',
+          'calculatedPrice',
+          'priceUnit',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(presetId) && isAdmin();
+    }
+
+    // Customer Enquiries (Public Write-Only, Admin Read/Update/Delete)
+    match /enquiries/{enquiryId} {
+      allow get: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
+      allow list: if isVerifiedUser() && resource.data.status is string && isAdmin();
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().name == existing().name &&
+        incoming().phone == existing().phone &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
+    }
+
+    // Admin Role Directory (No Self-Assignment)
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (
+        adminUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerifiedUser() && resource.data.email is string && isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().addedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(adminUid) && isAdmin();
+    }
+  }
+}

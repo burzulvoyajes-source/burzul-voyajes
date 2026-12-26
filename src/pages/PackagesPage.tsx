@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import PackageQuickViewModal from '../components/PackageQuickViewModal';
 import SafeImage from '../components/SafeImage';
+import { usePricing } from '../context/PricingContext';
 import {
   buildWhatsAppUrl,
   IMAGES,
   PackageCategory,
-  PACKAGES,
   PRICE_NOTE,
   TourPackage,
 } from '../data/voyajesData';
@@ -24,13 +24,14 @@ const FILTERS: FilterOption[] = [
 ];
 
 export default function PackagesPage() {
+  const { packages } = usePricing();
   const [activeFilter, setActiveFilter] = useState<FilterOption>('All');
   const [quickViewPkg, setQuickViewPkg] = useState<TourPackage | null>(null);
 
   const filteredPackages =
     activeFilter === 'All'
-      ? PACKAGES
-      : PACKAGES.filter((pkg) => pkg.category === activeFilter);
+      ? packages
+      : packages.filter((pkg) => pkg.category === activeFilter);
 
   return (
     <main className="flex-1">

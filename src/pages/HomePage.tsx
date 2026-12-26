@@ -8,13 +8,13 @@ import SafeImage from '../components/SafeImage';
 import SocialLinks from '../components/SocialLinks';
 import StayCategoriesSection from '../components/StayCategoriesSection';
 import VehiclesSection from '../components/VehiclesSection';
+import { usePricing } from '../context/PricingContext';
 import {
   BRAND,
   buildWhatsAppUrl,
   DESTINATIONS,
   FAQ_ITEMS,
   IMAGES,
-  PACKAGES,
   PRICE_NOTE,
   SERVICES,
   TourPackage,
@@ -39,10 +39,11 @@ const GULMARG_SNOW_GALLERY = [
 ];
 
 export default function HomePage() {
-  const featuredPackages = PACKAGES.filter((pkg) => pkg.featured);
-  const classicPackage = PACKAGES[0];
-  const gulmargPackage = PACKAGES.find((pkg) => pkg.slug === 'gulmarg-snow-escape') ?? PACKAGES[2];
-  const gurezPackage = PACKAGES.find((pkg) => pkg.slug === 'gurez-valley-escape');
+  const { packages, settings } = usePricing();
+  const featuredPackages = packages.filter((pkg) => pkg.featured);
+  const classicPackage = packages[0];
+  const gulmargPackage = packages.find((pkg) => pkg.slug === 'gulmarg-snow-escape') ?? packages[2];
+  const gurezPackage = packages.find((pkg) => pkg.slug === 'gurez-valley-escape');
   const topDestinations = DESTINATIONS.slice(0, 4);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [quickViewPkg, setQuickViewPkg] = useState<TourPackage | null>(null);
@@ -53,6 +54,11 @@ export default function HomePage() {
         title="Burzul Voyajes — Srinagar, Kashmir Tour Packages"
         description="Burzul Voyajes plans custom Kashmir & Ladakh tour packages, Dal Lake houseboats, and private cab itineraries directly from Saidpora Eidgah, Srinagar."
       />
+      {settings.snowBannerNote.trim() && (
+        <div className="bg-gold text-navy px-4 py-2 text-center font-label text-label-sm">
+          {settings.snowBannerNote.trim()}
+        </div>
+      )}
       {/* Hero Banner — Bright snowy Gulmarg Gondola with lighter overlay + side-by-side enquiry form */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage
@@ -326,7 +332,7 @@ export default function HomePage() {
                 {gurezPackage.summary}
               </p>
               <p className="font-label text-label-sm text-navy/80">
-                Price on request • Meals as per confirmed plan
+                {gurezPackage.priceLabel} • Meals as per confirmed plan
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2 w-full sm:w-auto">
                 <button
