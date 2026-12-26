@@ -1,0 +1,388 @@
+import { CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import SafeImage from '../components/SafeImage';
+import { BRAND, buildWhatsAppUrl, IMAGES, PACKAGES } from '../data/voyajesData';
+
+interface SavedEnquiry {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  packageTitle: string;
+  travelDate: string;
+  guests: string;
+  message: string;
+  createdAt: string;
+}
+
+const STORAGE_KEY = 'burzul_voyajes_enquiries';
+
+export default function ContactPage() {
+  const [searchParams] = useSearchParams();
+  const initialSlug = searchParams.get('package') ?? '';
+  const initialPkg = PACKAGES.find((p) => p.slug === initialSlug);
+
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [selectedPackage, setSelectedPackage] = useState(
+    initialPkg ? initialPkg.title : PACKAGES[0].title,
+  );
+  const [travelDate, setTravelDate] = useState('');
+  const [guests, setGuests] = useState('2');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState<SavedEnquiry | null>(null);
+  const [savedEnquiries, setSavedEnquiries] = useState<SavedEnquiry[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setSavedEnquiries(parsed);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (initialPkg) {
+      setSelectedPackage(initialPkg.title);
+    }
+  }, [initialPkg]);
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!name.trim() || !phone.trim()) {
+      setError('Please enter your name and phone or WhatsApp number.');
+      return;
+    }
+    setError('');
+
+    const entry: SavedEnquiry = {
+      id: `${Date.now()}`,
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      packageTitle: selectedPackage,
+      travelDate: travelDate.trim(),
+      guests: guests.trim() || '2',
+      message: message.trim(),
+      createdAt: new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+    };
+
+    const updated = [entry, ...savedEnquiries].slice(0, 5);
+    setSavedEnquiries(updated);
+    setSubmitted(entry);
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage write errors
+    }
+
+    setMessage('');
+  };
+
+  const buildSubmittedWhatsAppText = (entry: SavedEnquiry) =>
+    [
+      `Hi Burzul Voyajes, I would like details for ${entry.packageTitle}.`,
+      `Name: ${entry.name}`,
+      `Phone: ${entry.phone}`,
+      entry.travelDate ? `Travel Date: ${entry.travelDate}` : '',
+      `Guests: ${entry.guests}`,
+      entry.message ? `Notes: ${entry.message}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+  return (
+    <main className="flex-1">
+      {/* Banner */}
+      <section className="relative bg-navy text-white overflow-hidden">
+        <SafeImage
+          src={IMAGES.kashmirLake}
+          alt="Contact Burzul Voyajes Srinagar Desk"
+          loading="eager"
+          className="absolute inset-0 w-full h-full object-cover opacity-40"
+        />
+        <div className="absolute inset-0 bg-navy/75" />
+        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col gap-3">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+            {BRAND.topBarText}
+          </span>
+          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
+            {BRAND.deskHeading}
+          </h1>
+          <p className="font-body text-body-md text-white/90 max-w-xl">
+            Call, email, message on WhatsApp, or share your travel dates below for a customised
+            quote.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 md:px-6 py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Direct Contact Details */}
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="rounded-xl bg-white border border-outline-variant/70 p-5 flex flex-col gap-3">
+            <div className="flex items-center gap-3 pb-2 border-b border-outline-variant/40">
+              <img
+                src={BRAND.logo}
+                alt={BRAND.logoAlt}
+                className="h-14 w-auto object-contain shrink-0"
+              />
+              <div>
+                <h2 className="font-title text-title-lg text-navy">Direct Contact</h2>
+                <p className="font-body text-body-sm text-on-surface-variant">{BRAND.name}</p>
+              </div>
+            </div>
+            <p className="inline-flex items-start gap-2.5 font-body text-body-md text-on-surface-variant">
+              <MapPin className="h-5 w-5 text-navy shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{BRAND.address}</span>
+            </p>
+            <a
+              href={BRAND.phonePrimaryHref}
+              className="inline-flex items-center gap-2.5 font-body text-body-md text-navy hover:text-royal-blue tabular-nums"
+            >
+              <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{BRAND.phonePrimary}</span>
+            </a>
+            <a
+              href={BRAND.phoneSecondaryHref}
+              className="inline-flex items-center gap-2.5 font-body text-body-md text-navy hover:text-royal-blue tabular-nums"
+            >
+              <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{BRAND.phoneSecondary}</span>
+            </a>
+            <a
+              href={BRAND.emailHref}
+              className="inline-flex items-center gap-2.5 font-body text-body-md text-navy hover:text-royal-blue"
+            >
+              <Mail className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{BRAND.email}</span>
+            </a>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <a
+                href={BRAND.phonePrimaryHref}
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-navy text-white px-4 py-3 font-label text-label-md hover:bg-royal-blue transition-colors"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <span>Call Desk</span>
+              </a>
+              <a
+                href={buildWhatsAppUrl(
+                  `Hi Burzul Voyajes, I would like details for ${selectedPackage}.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-4 py-3 font-label text-label-md hover:bg-gold/90 transition-colors"
+              >
+                WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-surface-container-low border border-outline-variant/60 p-5 flex flex-col gap-1.5">
+            <h3 className="font-title text-title-md text-navy">Proprietor</h3>
+            <p className="font-body text-body-md text-on-surface-variant">{BRAND.proprietor}</p>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Burzul Voyajes — Srinagar, Kashmir
+            </p>
+          </div>
+        </div>
+
+        {/* Enquiry Form */}
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          <div className="rounded-xl bg-white border border-outline-variant/70 p-5 md:p-7">
+            <h2 className="font-headline text-headline-md text-navy mb-1">Send a Trip Enquiry</h2>
+            <p className="font-body text-body-sm text-on-surface-variant mb-6">
+              Save your trip details here and optionally send them to Burzul Voyajes on WhatsApp
+              with your message prefilled.
+            </p>
+
+            {submitted && (
+              <div className="mb-6 rounded-xl bg-surface-container-low border border-success/40 p-4 flex flex-col gap-3">
+                <div className="flex items-start gap-2.5 text-success">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="font-label text-label-md text-navy">
+                      Enquiry saved for {submitted.name}
+                    </p>
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      Tap below to send these exact details to our Srinagar desk on WhatsApp.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={buildWhatsAppUrl(buildSubmittedWhatsAppText(submitted))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md self-start hover:bg-gold/90 transition-colors"
+                >
+                  Send on WhatsApp
+                </a>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-name" className="font-label text-label-md text-navy">
+                  Full Name *
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-phone" className="font-label text-label-md text-navy">
+                  Phone / WhatsApp *
+                </label>
+                <input
+                  id="contact-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+91-XXXXXXXXXX"
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface tabular-nums focus:border-navy focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-email" className="font-label text-label-md text-navy">
+                  Email (optional)
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-package" className="font-label text-label-md text-navy">
+                  Package
+                </label>
+                <select
+                  id="contact-package"
+                  value={selectedPackage}
+                  onChange={(e) => setSelectedPackage(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+                >
+                  {PACKAGES.map((pkg) => (
+                    <option key={pkg.slug} value={pkg.title}>
+                      {pkg.title}
+                    </option>
+                  ))}
+                  <option value="Custom Kashmir / Ladakh Trip">
+                    Custom Kashmir / Ladakh Trip
+                  </option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-date" className="font-label text-label-md text-navy">
+                  Preferred Travel Date
+                </label>
+                <input
+                  id="contact-date"
+                  type="date"
+                  value={travelDate}
+                  onChange={(e) => setTravelDate(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-guests" className="font-label text-label-md text-navy">
+                  Number of Guests
+                </label>
+                <input
+                  id="contact-guests"
+                  type="number"
+                  min="1"
+                  max="40"
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface tabular-nums focus:border-navy focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2 flex flex-col gap-1.5">
+                <label htmlFor="contact-message" className="font-label text-label-md text-navy">
+                  Notes or Stay Preference
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Houseboat night, hotel category, pickup time, children, or special requests..."
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+                />
+              </div>
+
+              {error && (
+                <p className="sm:col-span-2 font-body text-body-sm text-error" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <div className="sm:col-span-2 pt-1">
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-8 py-3.5 font-label text-label-lg hover:bg-gold/90 transition-colors cursor-pointer"
+                >
+                  Save Enquiry
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Saved Enquiries */}
+          {savedEnquiries.length > 0 && (
+            <div className="rounded-xl bg-surface-container-low border border-outline-variant/60 p-5 flex flex-col gap-3">
+              <h3 className="font-title text-title-md text-navy">Recent Saved Enquiries</h3>
+              <div className="flex flex-col gap-3">
+                {savedEnquiries.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-lg bg-white border border-outline-variant/60 p-3.5 flex flex-col gap-1"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-label text-label-md text-navy">{item.packageTitle}</p>
+                      <span className="font-body text-body-sm text-on-surface-variant">
+                        {item.createdAt}
+                      </span>
+                    </div>
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      {item.name} • {item.guests} guest{item.guests === '1' ? '' : 's'}
+                      {item.travelDate ? ` • ${item.travelDate}` : ''}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}

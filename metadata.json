@@ -1,0 +1,8 @@
+{
+  "name": "Remix Burzul Voyajes",
+  "description": "Burzul Voyajes operates directly from Saidpora Eidgah in Srinagar. We work with couples, families, and small groups to design dependable itineraries across Srinagar, Dal Lake, Gulmarg, Pahalgam, Sonamarg, and Ladakh.\n\nWhether you are travelling for your first shikara sunset or crossing Zoji La overland, we keep communication simple, pricing clear, and pacing realistic..",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

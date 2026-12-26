@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  /* Exact Stitch Brand & Material Color Tokens */
+  --color-navy: #0F2A5C;
+  --color-gold: #F5B716;
+  --color-royal-blue: #2E4578;
+  --color-soft-slate: #EFF0FB;
+  --color-white: #FFFFFF;
+
+  --color-primary: #0F2A5C;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EEF0FF;
+  --color-on-primary-container: #001945;
+
+  --color-secondary: #F5B716;
+  --color-on-secondary: #0F2A5C;
+  --color-secondary-container: #FFEFD5;
+  --color-on-secondary-container: #261900;
+
+  --color-tertiary: #2E4578;
+  --color-on-tertiary: #FFFFFF;
+
+  --color-surface: #FFFFFF;
+  --color-surface-container-low: #F8F9FD;
+  --color-surface-container: #EFF0FB;
+  --color-surface-container-high: #E1E2ED;
+  --color-on-surface: #1A1B22;
+  --color-on-surface-variant: #44464F;
+
+  --color-outline: #5C5E67;
+  --color-outline-variant: #C5C6D1;
+
+  --color-success: #1B7A43;
+  --color-on-success: #FFFFFF;
+  --color-warning: #B45309;
+  --color-on-warning: #FFFFFF;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+
+  /* Exact Stitch Font Families */
+  --font-display: "Crimson Pro", Georgia, serif;
+  --font-headline: "Crimson Pro", Georgia, serif;
+  --font-title: "Crimson Pro", Georgia, serif;
+  --font-body: "Lato", system-ui, -apple-system, sans-serif;
+  --font-label: "Lato", system-ui, -apple-system, sans-serif;
+
+  /* Exact Stitch Type Scale */
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 3.875rem;
+  --text-display-lg--letter-spacing: -0.03125rem;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-lg-mobile: 2rem;
+  --text-display-lg-mobile--line-height: 2.375rem;
+  --text-display-lg-mobile--letter-spacing: -0.015625rem;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-headline-lg: 2.5rem;
+  --text-headline-lg--line-height: 2.875rem;
+  --text-headline-lg--letter-spacing: -0.015625rem;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-lg-mobile: 1.75rem;
+  --text-headline-lg-mobile--line-height: 2.125rem;
+  --text-headline-lg-mobile--letter-spacing: 0;
+  --text-headline-lg-mobile--font-weight: 600;
+
+  --text-headline-md: 1.75rem;
+  --text-headline-md--line-height: 2.125rem;
+  --text-headline-md--letter-spacing: 0;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 1.375rem;
+  --text-title-lg--line-height: 1.75rem;
+  --text-title-lg--letter-spacing: 0;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 1.125rem;
+  --text-title-md--line-height: 1.5rem;
+  --text-title-md--letter-spacing: 0;
+  --text-title-md--font-weight: 700;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--letter-spacing: 0;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 0.9375rem;
+  --text-body-md--line-height: 1.5rem;
+  --text-body-md--letter-spacing: 0;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 0.8125rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-body-sm--letter-spacing: 0.00625rem;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 0.9375rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--letter-spacing: 0.0125rem;
+  --text-label-lg--font-weight: 700;
+
+  --text-label-md: 0.8125rem;
+  --text-label-md--line-height: 1.125rem;
+  --text-label-md--letter-spacing: 0.01875rem;
+  --text-label-md--font-weight: 700;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--letter-spacing: 0.03125rem;
+  --text-label-sm--font-weight: 700;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

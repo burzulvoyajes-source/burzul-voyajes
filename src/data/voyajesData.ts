@@ -1,0 +1,699 @@
+export const BRAND = {
+  name: 'Burzul Voyajes',
+  tagline: 'Where Journeys Become Stories',
+  logo: '/assets/aistudio/Burzul_Voyajes_Travel_Logo_2b519bb1.png',
+  logoAlt: 'Burzul Voyajes — Where Journeys Become Stories',
+  topBarText: 'Burzul Voyajes • Planned in Srinagar',
+  topBarCta: 'Plan Your Trip',
+  deskHeading: 'Burzul Voyajes Srinagar Desk',
+  address: 'Near Public Park Saidpora Eidgah, Srinagar - 190011',
+  phonePrimary: '+91-9906166386',
+  phonePrimaryHref: 'tel:+919906166386',
+  phoneSecondary: '+91-9103984812',
+  phoneSecondaryHref: 'tel:+919103984812',
+  email: 'burzulvoyajes@gmail.com',
+  emailHref: 'mailto:burzulvoyajes@gmail.com',
+  whatsappBase: 'https://wa.me/919906166386',
+  proprietor: 'Husafa Ibni Bilal',
+  footerCredit: 'Burzul Voyajes — Srinagar, Kashmir • Proprietor: Husafa Ibni Bilal',
+} as const;
+
+export const NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Packages', to: '/packages' },
+  { label: 'Destinations', to: '/destinations' },
+  { label: 'Services', to: '/services' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
+  { label: 'Booking Terms', to: '/booking-terms' },
+] as const;
+
+export function buildWhatsAppUrl(message?: string): string {
+  if (!message) return BRAND.whatsappBase;
+  return `${BRAND.whatsappBase}?text=${encodeURIComponent(message)}`;
+}
+
+export interface ItineraryDay {
+  day: number;
+  title: string;
+  description: string;
+}
+
+export type PackageCategory = 'Classic' | 'Honeymoon' | 'Snow & Winter' | 'Family' | 'Overland';
+
+export interface TourPackage {
+  slug: string;
+  title: string;
+  shortTitle: string;
+  duration: string;
+  subtitle: string;
+  priceLabel: string;
+  category: PackageCategory;
+  image: string;
+  imageAlt: string;
+  featured?: boolean;
+  itineraryHeading: string;
+  whatsappMessage: string;
+  summary: string;
+  itinerary: ItineraryDay[];
+  includes: string[];
+  excludes: string[];
+}
+
+export const IMAGES = {
+  kashmirLake: '/src/assets/images/journey_kashmir_lake_1798272197977.jpg',
+  burzilPass: '/src/assets/images/hero_burzil_pass_1798272197155.jpg',
+  mountainLodge: '/src/assets/images/heritage_mountain_lodge_1798272197837.jpg',
+  alpineMeadow: '/src/assets/images/journey_deosai_plateau_1798272200553.jpg',
+  autumnValley: '/src/assets/images/journey_hunza_valley_1798272196469.jpg',
+  ladakhMonastery: '/src/assets/images/journal_ladakh_monastery_1798272197888.jpg',
+} as const;
+
+export const PACKAGES: TourPackage[] = [
+  {
+    slug: 'classic-kashmir',
+    title: 'Classic Kashmir, 5 Nights / 6 Days',
+    shortTitle: 'Classic Kashmir',
+    duration: '5 Nights / 6 Days',
+    subtitle: 'Price on request • Srinagar, Gulmarg, Pahalgam, Mughal Gardens & Sonamarg',
+    priceLabel: 'Price on request',
+    category: 'Classic',
+    image: IMAGES.kashmirLake,
+    imageAlt: 'Classic Kashmir',
+    featured: true,
+    itineraryHeading: '6-Day Itinerary',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for Classic Kashmir, 5 Nights / 6 Days.',
+    summary:
+      'Our signature Kashmir circuit covering Dal Lake, Gulmarg meadows, Pahalgam’s Lidder Valley, Srinagar’s Mughal Gardens, and Sonamarg.',
+    itinerary: [
+      {
+        day: 1,
+        title: 'Srinagar arrival and shikara ride',
+        description:
+          'Airport pickup, transfer to hotel or houseboat, and a calm 1-hour sunset shikara ride on Dal Lake.',
+      },
+      {
+        day: 2,
+        title: 'Gulmarg day trip',
+        description:
+          'Approx. 2 hrs drive each way to Gulmarg’s alpine meadows, pine trails, and optional Gondola ride.',
+      },
+      {
+        day: 3,
+        title: 'Pahalgam',
+        description:
+          'Approx. 3 hrs drive via Pampore saffron fields to Pahalgam along the Lidder River.',
+      },
+      {
+        day: 4,
+        title: 'Return to Srinagar and Mughal Gardens',
+        description:
+          'Drive back to Srinagar and visit Nishat Bagh, Shalimar Bagh, and Chashme Shahi.',
+      },
+      {
+        day: 5,
+        title: 'Sonamarg day trip',
+        description:
+          'Approx. 2.5 to 3 hrs drive each way to Sonamarg (Meadow of Gold) and optional Thajiwas Glacier excursion.',
+      },
+      {
+        day: 6,
+        title: 'Airport drop',
+        description:
+          'Morning breakfast and private transfer to Srinagar Airport for your departure flight.',
+      },
+    ],
+    includes: [
+      'Stay (hotels / houseboat as chosen)',
+      'Meals as per confirmed plan',
+      'Private cab for all transfers & sightseeing',
+      'Shikara ride on Dal Lake',
+    ],
+    excludes: [
+      'Air or train tickets',
+      'Gondola cable car tickets',
+      'Entry fees',
+      'Pony rides & local union cabs',
+      'Lunch and personal expenses',
+    ],
+  },
+  {
+    slug: 'kashmir-honeymoon-retreat',
+    title: 'Kashmir Honeymoon Retreat, 5 Nights / 6 Days',
+    shortTitle: 'Kashmir Honeymoon Retreat',
+    duration: '5 Nights / 6 Days',
+    subtitle: 'Price on request • Dal Lake Houseboat, Gulmarg, Pahalgam & Srinagar',
+    priceLabel: 'Price on request',
+    category: 'Honeymoon',
+    image: IMAGES.mountainLodge,
+    imageAlt: 'Kashmir Honeymoon Retreat mountain stay',
+    featured: true,
+    itineraryHeading: '6-Day Itinerary',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for Kashmir Honeymoon Retreat, 5 Nights / 6 Days.',
+    summary:
+      'Unhurried days for couples with a traditional Dal Lake houseboat night, quiet pine-valley stays in Pahalgam, and scenic mountain drives.',
+    itinerary: [
+      {
+        day: 1,
+        title: 'Arrival & Dal Lake houseboat welcome',
+        description:
+          'Private Srinagar Airport pickup, warm Kahwa welcome on a Dal Lake houseboat, and a sunset shikara ride.',
+      },
+      {
+        day: 2,
+        title: 'Srinagar gardens & Boulevard evening',
+        description:
+          'Morning visits to Nishat Bagh, Shalimar Bagh, and Pari Mahal, followed by a relaxed evening by Dal Lake.',
+      },
+      {
+        day: 3,
+        title: 'Gulmarg alpine excursion',
+        description:
+          'Scenic drive through Tangmarg into Gulmarg for pine trails, meadow walks, and optional Phase 1 & 2 Gondola ride.',
+      },
+      {
+        day: 4,
+        title: 'Pahalgam via saffron fields',
+        description:
+          'Drive past Pampore saffron fields and Avantipura ruins to your riverside stay in Pahalgam.',
+      },
+      {
+        day: 5,
+        title: 'Pahalgam valleys & return to Srinagar',
+        description:
+          'Optional morning visit to Betaab Valley or Aru Valley by local union cab, then drive back to Srinagar.',
+      },
+      {
+        day: 6,
+        title: 'Departure transfer',
+        description:
+          'Breakfast at your hotel and private drop to Srinagar Airport.',
+      },
+    ],
+    includes: [
+      'Stay (boutique hotel & 1 night Dal Lake houseboat)',
+      'Daily breakfast & dinner',
+      'Private cab for all transfers & sightseeing',
+      '1-hour sunset shikara ride on Dal Lake',
+    ],
+    excludes: [
+      'Air or train tickets',
+      'Gondola cable car tickets',
+      'Entry fees & union cabs in Pahalgam',
+      'Lunch and personal expenses',
+    ],
+  },
+  {
+    slug: 'gulmarg-snow-escape',
+    title: 'Gulmarg Snow Escape, 3 Nights / 4 Days',
+    shortTitle: 'Gulmarg Snow Escape',
+    duration: '3 Nights / 4 Days',
+    subtitle: 'Price on request • Srinagar, Tangmarg & Gulmarg',
+    priceLabel: 'Price on request',
+    category: 'Snow & Winter',
+    image: IMAGES.burzilPass,
+    imageAlt: 'Snow-covered mountain pass near Gulmarg',
+    featured: true,
+    itineraryHeading: '4-Day Itinerary',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for Gulmarg Snow Escape, 3 Nights / 4 Days.',
+    summary:
+      'A crisp winter getaway designed around Gulmarg’s snow meadows, Gondola views, and a cozy Srinagar evening by the lake.',
+    itinerary: [
+      {
+        day: 1,
+        title: 'Srinagar arrival & local sightseeing',
+        description:
+          'Airport pickup, hotel check-in, and a relaxed afternoon shikara ride on Dal Lake.',
+      },
+      {
+        day: 2,
+        title: 'Transfer to Gulmarg',
+        description:
+          'Drive to Gulmarg via Tangmarg (snow chains arranged locally when needed), evening at leisure in the snow.',
+      },
+      {
+        day: 3,
+        title: 'Gulmarg Gondola & meadow day',
+        description:
+          'Optional Gondola ride to Kongdoori and Apharwat, snow activities, and return drive to Srinagar in the evening.',
+      },
+      {
+        day: 4,
+        title: 'Srinagar Airport drop',
+        description:
+          'Morning breakfast and private transfer to Srinagar Airport.',
+      },
+    ],
+    includes: [
+      'Stay in Srinagar & Gulmarg (as chosen)',
+      'Meals as per confirmed plan',
+      'Private cab for airport transfers & highway drives',
+      'Shikara ride on Dal Lake',
+    ],
+    excludes: [
+      'Air or train tickets',
+      'Gondola tickets & ski equipment',
+      'Mandatory Tangmarg snow chain vehicle charges',
+      'Lunch and personal expenses',
+    ],
+  },
+  {
+    slug: 'pahalgam-lidder-valley',
+    title: 'Pahalgam & Lidder Valley Break, 4 Nights / 5 Days',
+    shortTitle: 'Pahalgam & Lidder Valley',
+    duration: '4 Nights / 5 Days',
+    subtitle: 'Price on request • Srinagar, Pampore, Pahalgam & Mughal Gardens',
+    priceLabel: 'Price on request',
+    category: 'Family',
+    image: IMAGES.alpineMeadow,
+    imageAlt: 'High alpine valley and river meadows of Pahalgam',
+    itineraryHeading: '5-Day Itinerary',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for Pahalgam & Lidder Valley Break, 4 Nights / 5 Days.',
+    summary:
+      'Built for families who prefer fewer hotel changes, gentle walks along the Lidder River, and comfortable private cab transfers.',
+    itinerary: [
+      {
+        day: 1,
+        title: 'Arrive in Srinagar',
+        description:
+          'Pickup from Srinagar Airport, transfer to hotel, and calm evening shikara ride on Dal Lake.',
+      },
+      {
+        day: 2,
+        title: 'Drive to Pahalgam',
+        description:
+          'Approx. 3 hrs drive past Pampore saffron fields and apple orchards into Pahalgam.',
+      },
+      {
+        day: 3,
+        title: 'Pahalgam valley sightseeing',
+        description:
+          'Leisure day beside the Lidder River with optional union cab visits to Aru Valley, Betaab Valley, and Chandanwari.',
+      },
+      {
+        day: 4,
+        title: 'Return to Srinagar & Mughal Gardens',
+        description:
+          'Drive back to Srinagar and explore Nishat Bagh, Shalimar Bagh, and Chashme Shahi.',
+      },
+      {
+        day: 5,
+        title: 'Airport drop',
+        description:
+          'Breakfast followed by private transfer to Srinagar Airport.',
+      },
+    ],
+    includes: [
+      'Stay in family-friendly hotels / houseboat',
+      'Meals as per confirmed plan',
+      'Private cab for all transfers & sightseeing',
+      'Shikara ride on Dal Lake',
+    ],
+    excludes: [
+      'Air or train tickets',
+      'Local union cabs inside Pahalgam',
+      'Entry fees & pony rides',
+      'Lunch and personal expenses',
+    ],
+  },
+  {
+    slug: 'kashmir-grand-family-circuit',
+    title: 'Grand Family Kashmir Circuit, 6 Nights / 7 Days',
+    shortTitle: 'Grand Family Kashmir',
+    duration: '6 Nights / 7 Days',
+    subtitle: 'Price on request • Srinagar, Gulmarg, Pahalgam, Doodhpathri & Sonamarg',
+    priceLabel: 'Price on request',
+    category: 'Family',
+    image: IMAGES.autumnValley,
+    imageAlt: 'Kashmir autumn valley landscape',
+    itineraryHeading: '7-Day Itinerary',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for Grand Family Kashmir Circuit, 6 Nights / 7 Days.',
+    summary:
+      'An extra day lets you slow down in the valleys and add Doodhpathri alongside Kashmir’s classic sights.',
+    itinerary: [
+      {
+        day: 1,
+        title: 'Srinagar arrival & shikara ride',
+        description:
+          'Airport pickup, transfer to hotel or houseboat, and a sunset shikara ride on Dal Lake.',
+      },
+      {
+        day: 2,
+        title: 'Mughal Gardens & Old Srinagar',
+        description:
+          'Visit Nishat Bagh, Shalimar Bagh, Chashme Shahi, and local craft markets.',
+      },
+      {
+        day: 3,
+        title: 'Gulmarg day trip',
+        description:
+          'Approx. 2 hrs drive each way for pine meadows, gentle trails, and optional Gondola ride.',
+      },
+      {
+        day: 4,
+        title: 'Doodhpathri meadow excursion',
+        description:
+          'Half-day scenic drive to the quiet green pastures and flowing streams of Doodhpathri.',
+      },
+      {
+        day: 5,
+        title: 'Pahalgam overnight',
+        description:
+          'Drive via Pampore saffron fields to Pahalgam and spend a restful night by the Lidder River.',
+      },
+      {
+        day: 6,
+        title: 'Sonamarg excursion',
+        description:
+          'Return via Srinagar towards Sonamarg (Meadow of Gold) for mountain views and optional Thajiwas Glacier excursion.',
+      },
+      {
+        day: 7,
+        title: 'Airport drop',
+        description:
+          'Morning breakfast and private drop to Srinagar Airport.',
+      },
+    ],
+    includes: [
+      'Stay (hotels / houseboat as chosen)',
+      'Meals as per confirmed plan',
+      'Private cab for all transfers & sightseeing',
+      'Shikara ride on Dal Lake',
+    ],
+    excludes: [
+      'Air or train tickets',
+      'Gondola tickets & entry fees',
+      'Pony rides & local union cabs',
+      'Lunch and personal expenses',
+    ],
+  },
+  {
+    slug: 'sonamarg-ladakh-overland',
+    title: 'Sonamarg & Ladakh Overland, 7 Nights / 8 Days',
+    shortTitle: 'Sonamarg & Ladakh Overland',
+    duration: '7 Nights / 8 Days',
+    subtitle: 'Price on request • Srinagar, Sonamarg, Kargil, Leh & Pangong Lake',
+    priceLabel: 'Price on request',
+    category: 'Overland',
+    image: IMAGES.ladakhMonastery,
+    imageAlt: 'Ladakh monastery overlooking high mountain valley',
+    itineraryHeading: '8-Day Itinerary',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for Sonamarg & Ladakh Overland, 7 Nights / 8 Days.',
+    summary:
+      'Road journey from Srinagar across Zoji La and Kargil into Leh, combining green Kashmir valleys with high-altitude Ladakh.',
+    itinerary: [
+      {
+        day: 1,
+        title: 'Srinagar arrival & Dal Lake evening',
+        description:
+          'Airport pickup, transfer to hotel or houseboat, and evening shikara ride.',
+      },
+      {
+        day: 2,
+        title: 'Srinagar to Kargil via Sonamarg',
+        description:
+          'Drive past Sonamarg meadows, Zoji La pass, and Drass into Kargil.',
+      },
+      {
+        day: 3,
+        title: 'Kargil to Leh',
+        description:
+          'Cross Fotu La with stops at Lamayuru Monastery, Magnetic Hill, and Sangam confluence.',
+      },
+      {
+        day: 4,
+        title: 'Leh local & acclimatization',
+        description:
+          'Light sightseeing covering Shanti Stupa, Leh Palace, and local market.',
+      },
+      {
+        day: 5,
+        title: 'Nubra Valley via Khardung La',
+        description:
+          'Drive over Khardung La into Nubra Valley for Diskit Monastery and Hunder sand dunes.',
+      },
+      {
+        day: 6,
+        title: 'Nubra Valley to Pangong Lake',
+        description:
+          'Scenic Shayok route to Pangong Tso with overnight camp or cottage stay.',
+      },
+      {
+        day: 7,
+        title: 'Pangong Lake to Leh',
+        description:
+          'Return to Leh over Chang La pass with evening free for shopping and rest.',
+      },
+      {
+        day: 8,
+        title: 'Leh Airport drop',
+        description:
+          'Morning breakfast and private transfer to Kushok Bakula Rimpochee Airport.',
+      },
+    ],
+    includes: [
+      'Stay in Srinagar, Kargil, Leh, Nubra & Pangong',
+      'Breakfast & dinner as per confirmed plan',
+      'Private SUV/cab for the entire overland route',
+      'Shikara ride on Dal Lake',
+    ],
+    excludes: [
+      'Air tickets',
+      'Inner line permits & monastery entry fees',
+      'Oxygen cylinders & medical expenses',
+      'Lunch, camel rides & personal expenses',
+    ],
+  },
+];
+
+export interface DestinationItem {
+  slug: string;
+  name: string;
+  region: string;
+  driveTime: string;
+  bestSeason: string;
+  description: string;
+  highlights: string[];
+  image: string;
+  imageAlt: string;
+  relatedPackageSlug: string;
+}
+
+export const DESTINATIONS: DestinationItem[] = [
+  {
+    slug: 'srinagar-dal-lake',
+    name: 'Srinagar & Dal Lake',
+    region: 'Central Kashmir',
+    driveTime: '25 min from Airport',
+    bestSeason: 'Year-round',
+    description:
+      'Houseboats moored along mirror-still water, wooden shikaras at sunset, and centuries-old gardens framed by the Zabarwan hills.',
+    highlights: ['Sunset shikara ride', 'Houseboat stay', 'Nishat & Shalimar Bagh', 'Old City craft lanes'],
+    image: IMAGES.kashmirLake,
+    imageAlt: 'Dal Lake and Srinagar mountains',
+    relatedPackageSlug: 'classic-kashmir',
+  },
+  {
+    slug: 'gulmarg',
+    name: 'Gulmarg',
+    region: 'Baramulla District',
+    driveTime: 'Approx. 2 hrs from Srinagar',
+    bestSeason: 'Dec–Mar (snow) • Apr–Oct (meadows)',
+    description:
+      'Broad alpine meadows, quiet pine trails, and the Gulmarg Gondola climbing toward Apharwat peak.',
+    highlights: ['Gondola Phase 1 & 2', 'Pine forest walks', 'Winter snow sports', 'Meadow views'],
+    image: IMAGES.burzilPass,
+    imageAlt: 'Alpine pass and snow peaks near Gulmarg',
+    relatedPackageSlug: 'gulmarg-snow-escape',
+  },
+  {
+    slug: 'pahalgam',
+    name: 'Pahalgam',
+    region: 'Anantnag District',
+    driveTime: 'Approx. 3 hrs from Srinagar',
+    bestSeason: 'Mar–Nov',
+    description:
+      'Set along the rushing Lidder River via the Pampore saffron fields, Pahalgam is a calm base for valley excursions and riverside stays.',
+    highlights: ['Lidder River promenade', 'Pampore saffron route', 'Betaab & Aru Valleys', 'Chandanwari'],
+    image: IMAGES.alpineMeadow,
+    imageAlt: 'Pahalgam alpine meadows and river',
+    relatedPackageSlug: 'pahalgam-lidder-valley',
+  },
+  {
+    slug: 'sonamarg',
+    name: 'Sonamarg',
+    region: 'Ganderbal District',
+    driveTime: 'Approx. 2.5–3 hrs from Srinagar',
+    bestSeason: 'Apr–Oct',
+    description:
+      'Known as the Meadow of Gold, Sonamarg opens onto dramatic glaciers, turquoise meltwater streams, and the gateway road to Ladakh.',
+    highlights: ['Thajiwas Glacier excursion', 'Sindh River valley', 'Zero Point drive (seasonal)', 'High-mountain vistas'],
+    image: IMAGES.autumnValley,
+    imageAlt: 'Golden valley landscape on the Sonamarg route',
+    relatedPackageSlug: 'classic-kashmir',
+  },
+  {
+    slug: 'mughal-gardens',
+    name: 'Mughal Gardens',
+    region: 'Srinagar Zabarwan Foothills',
+    driveTime: '20–35 min from Dal Lake',
+    bestSeason: 'Apr–Nov',
+    description:
+      'Terraced Persian-style gardens fed by mountain springs overlooking Dal Lake, including Nishat Bagh, Shalimar Bagh, and Chashme Shahi.',
+    highlights: ['Nishat Bagh', 'Shalimar Bagh', 'Chashme Shahi', 'Chinar-shaded terraces'],
+    image: IMAGES.mountainLodge,
+    imageAlt: 'Heritage lodge and garden hills overlooking Kashmir valley',
+    relatedPackageSlug: 'kashmir-grand-family-circuit',
+  },
+  {
+    slug: 'ladakh',
+    name: 'Ladakh',
+    region: 'Trans-Himalayan Overland',
+    driveTime: '2 days road journey via Kargil',
+    bestSeason: 'May–Sep',
+    description:
+      'High-altitude monasteries, vast passes, Nubra Valley dunes, and the shifting blues of Pangong Lake connected directly from Srinagar.',
+    highlights: ['Zoji La & Kargil route', 'Lamayuru Monastery', 'Nubra Valley', 'Pangong Tso'],
+    image: IMAGES.ladakhMonastery,
+    imageAlt: 'Ladakh monastery on rocky mountain ridge',
+    relatedPackageSlug: 'sonamarg-ladakh-overland',
+  },
+];
+
+export interface ServiceItem {
+  id: string;
+  title: string;
+  description: string;
+  details: string[];
+}
+
+export const SERVICES: ServiceItem[] = [
+  {
+    id: 'custom-itineraries',
+    title: 'Custom Itineraries',
+    description:
+      'Day-by-day plans built around your flight timings, group pace, and seasonal road conditions across Kashmir and Ladakh.',
+    details: [
+      'Flexible nights between Srinagar, Gulmarg, Pahalgam & Sonamarg',
+      'Realistic drive-time pacing planned locally in Srinagar',
+      'Clear written breakdown of inclusions and exclusions',
+    ],
+  },
+  {
+    id: 'hotels-houseboats',
+    title: 'Hotels & Houseboats',
+    description:
+      'Handpicked hotels and traditional Dal Lake or Nigeen Lake houseboats matched to your comfort level and budget.',
+    details: [
+      'Budget, deluxe, and boutique stay options',
+      'Heating arrangements checked for winter trips',
+      'Meal plans tailored (breakfast only or breakfast & dinner)',
+    ],
+  },
+  {
+    id: 'private-cabs',
+    title: 'Private Cabs & Transfers',
+    description:
+      'Clean, well-maintained sedans, Innova/Crysta SUVs, and Tempo Travellers with experienced local Kashmiri drivers.',
+    details: [
+      'Srinagar Airport pickup and drop',
+      'Point-to-point highway transfers and garden sightseeing',
+      'Local guidance on snow-chain and union-cab zones',
+    ],
+  },
+  {
+    id: 'honeymoon-family',
+    title: 'Honeymoon & Family Tours',
+    description:
+      'Thoughtful pacing for couples celebrating a honeymoon and multi-generational families needing comfortable stays.',
+    details: [
+      'Quiet houseboat evenings and sunset shikara rides',
+      'Lower-fatigue hotel rotations for seniors and kids',
+      'Optional flower bed, candlelight dinner, or cake arrangements',
+    ],
+  },
+  {
+    id: 'gondola-snow-guidance',
+    title: 'Snow & Gondola Guidance',
+    description:
+      'Practical local advice on Gulmarg Gondola booking slots, Tangmarg winter chains, and packing for mountain weather.',
+    details: [
+      'Clear timing guidance for online Gondola tickets',
+      'Up-to-date Zoji La and Thajiwas road status tips',
+      'Transparent info on local pony rides and sledges',
+    ],
+  },
+  {
+    id: 'group-corporate',
+    title: 'Group & Corporate Trips',
+    description:
+      'Coordinated transport, multi-room hotel blocks, and dedicated on-ground support from our Srinagar desk.',
+    details: [
+      'Tempo Travellers and coach logistics',
+      'Unified rooming and meal schedules',
+      'Single point of contact via phone and WhatsApp',
+    ],
+  },
+];
+
+export interface BookingTermSection {
+  title: string;
+  points: string[];
+}
+
+export const BOOKING_TERMS: BookingTermSection[] = [
+  {
+    title: 'Booking Confirmation & Quotation',
+    points: [
+      'All package quotes are shared on request based on travel dates, number of guests, hotel/houseboat category, and vehicle type.',
+      'A booking is confirmed only after receipt of the agreed advance deposit and written confirmation from our Srinagar desk.',
+      'Room categories and houseboats are subject to availability at the time of booking confirmation.',
+    ],
+  },
+  {
+    title: 'Payments',
+    points: [
+      'An advance deposit is required to hold hotel rooms, houseboats, and private cabs.',
+      'The remaining balance is payable prior to arrival or upon check-in in Srinagar, as mentioned in your confirmation voucher.',
+      'Prices quoted exclude air/train tickets, optional activities, and personal expenses unless explicitly listed under Includes.',
+    ],
+  },
+  {
+    title: 'Cancellations & Rescheduling',
+    points: [
+      'Cancellation charges depend on the policies of the confirmed hotels, houseboats, and peak-season dates.',
+      'Please notify our Srinagar desk by phone, email, or WhatsApp as early as possible if you need to cancel or change travel dates.',
+      'Date changes are subject to availability and any seasonal rate differences.',
+    ],
+  },
+  {
+    title: 'Weather, Road & Mountain Conditions',
+    points: [
+      'High-altitude excursions such as Sonamarg, Thajiwas Glacier, Gulmarg Gondola, and Zoji La depend on weather and local authority advisories.',
+      'Burzul Voyajes is not liable for additional costs caused by flight cancellations, landslides, heavy snowfall, or road closures beyond our control.',
+      'Where a day trip cannot operate due to safety restrictions, our team will suggest the best practical alternative in the valley.',
+    ],
+  },
+  {
+    title: 'Local Union Cabs, Gondola & Entry Fees',
+    points: [
+      'As per local union regulations in Pahalgam, Sonamarg, and Tangmarg/Gulmarg, outside tourist vehicles may not cover certain inner sight-seeing loops or snow stretches.',
+      'Charges for local union cabs, snow-chain 4x4 vehicles, pony rides, monument entry fees, and Gulmarg Gondola tickets are excluded from standard packages.',
+      'Gondola tickets must be purchased directly online in advance on the official portal as slots sell out quickly in peak seasons.',
+    ],
+  },
+  {
+    title: 'Guest Responsibilities',
+    points: [
+      'Please carry valid government-issued photo ID for every traveller (required for hotel check-in and airport security).',
+      'Guests travelling to high-altitude areas like Ladakh or Apharwat should consult a doctor beforehand if they have respiratory or heart conditions.',
+      'Any loss, damage to hotel/houseboat property, or personal expenses (lunch, laundry, tips, shopping) are payable directly by the guest.',
+    ],
+  },
+];
