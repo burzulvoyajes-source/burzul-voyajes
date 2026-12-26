@@ -4,7 +4,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import SocialLinks from '../components/SocialLinks';
-import { BRAND, buildWhatsAppUrl, IMAGES, PACKAGES } from '../data/voyajesData';
+import {
+  BRAND,
+  buildWhatsAppUrl,
+  HOTEL_CATEGORY_OPTIONS,
+  IMAGES,
+  PACKAGES,
+  VEHICLE_OPTIONS,
+} from '../data/voyajesData';
 
 interface SavedEnquiry {
   id: string;
@@ -12,6 +19,8 @@ interface SavedEnquiry {
   phone: string;
   email: string;
   packageTitle: string;
+  hotelCategory?: string;
+  vehicle?: string;
   travelDate: string;
   guests: string;
   message: string;
@@ -31,6 +40,8 @@ export default function ContactPage() {
   const [selectedPackage, setSelectedPackage] = useState(
     initialPkg ? initialPkg.title : PACKAGES[0].title,
   );
+  const [hotelCategory, setHotelCategory] = useState<string>(HOTEL_CATEGORY_OPTIONS[0]);
+  const [vehicle, setVehicle] = useState<string>(VEHICLE_OPTIONS[0]);
   const [travelDate, setTravelDate] = useState('');
   const [guests, setGuests] = useState('2');
   const [message, setMessage] = useState('');
@@ -61,6 +72,8 @@ export default function ContactPage() {
     [
       `*New Trip Enquiry — ${BRAND.name}*`,
       `Package: ${entry.packageTitle}`,
+      entry.hotelCategory ? `Hotel Category: ${entry.hotelCategory}` : '',
+      entry.vehicle ? `Vehicle: ${entry.vehicle}` : '',
       `Name: ${entry.name}`,
       `Phone: ${entry.phone}`,
       entry.email ? `Email: ${entry.email}` : '',
@@ -86,6 +99,8 @@ export default function ContactPage() {
       phone: phone.trim(),
       email: email.trim(),
       packageTitle: selectedPackage,
+      hotelCategory,
+      vehicle,
       travelDate: travelDate.trim(),
       guests: guests.trim() || '2',
       message: message.trim(),
@@ -106,6 +121,8 @@ export default function ContactPage() {
         phone: entry.phone,
         email: entry.email,
         package: entry.packageTitle,
+        hotelCategory,
+        vehicle,
         travelDate: entry.travelDate,
         guests: entry.guests,
         message: entry.message,
@@ -393,6 +410,44 @@ export default function ContactPage() {
                   <option value="Custom Kashmir / Ladakh Trip">
                     Custom Kashmir / Ladakh Trip
                   </option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-hotel" className="font-label text-label-md text-navy">
+                  Hotel category
+                </label>
+                <select
+                  id="contact-hotel"
+                  name="hotelCategory"
+                  value={hotelCategory}
+                  onChange={(e) => setHotelCategory(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+                >
+                  {HOTEL_CATEGORY_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="contact-vehicle" className="font-label text-label-md text-navy">
+                  Vehicle
+                </label>
+                <select
+                  id="contact-vehicle"
+                  name="vehicle"
+                  value={vehicle}
+                  onChange={(e) => setVehicle(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+                >
+                  {VEHICLE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
                 </select>
               </div>
 

@@ -68,6 +68,11 @@ export interface TourPackage {
   excludes: string[];
 }
 
+export const PRICE_NOTE =
+  'Indicative price based on 3-star stay and twin sharing. Final cost depends on dates, group size, hotel and vehicle. Air/train tickets, Gondola and entry fees are extra.';
+
+export const VEHICLE_NOTE = 'Subject to availability. Seating depends on luggage.';
+
 export const IMAGES = {
   kashmirLake: '/src/assets/images/journey_kashmir_lake_1798272197977.jpg',
   burzilPass: '/src/assets/images/hero_burzil_pass_1798272197155.jpg',
@@ -80,6 +85,15 @@ export const IMAGES = {
   gulmargWinterTrail: '/src/assets/images/gulmarg_winter_trails_1798280761323.jpg',
   gurezValley: '/src/assets/images/gurez_valley_kashmir_1798280759600.jpg',
   mughalGardens: '/src/assets/images/srinagar_mughal_gardens_1798280169463.jpg',
+  vehicleSedan: '/src/assets/images/vehicle_sedan_kashmir_1798281309517.jpg',
+  vehicleCreta: '/src/assets/images/vehicle_creta_kashmir_1798281308794.jpg',
+  vehicleErtiga: '/src/assets/images/vehicle_ertiga_kashmir_1798281310323.jpg',
+  vehicleInnova: '/src/assets/images/vehicle_innova_crysta_1798281310838.jpg',
+  vehicleTempo: '/src/assets/images/vehicle_tempo_traveller_1798281309271.jpg',
+  stayThreeStar: '/src/assets/images/stay_three_star_1798281344729.jpg',
+  stayFourStar: '/src/assets/images/stay_four_star_1798281346818.jpg',
+  stayFiveStar: '/src/assets/images/stay_five_star_1798281344319.jpg',
+  stayHouseboat: '/src/assets/images/stay_dal_houseboat_1798281346098.jpg',
 } as const;
 
 export const PACKAGES: TourPackage[] = [
@@ -88,8 +102,8 @@ export const PACKAGES: TourPackage[] = [
     title: 'Classic Kashmir, 5 Nights / 6 Days',
     shortTitle: 'Classic Kashmir',
     duration: '5 Nights / 6 Days',
-    subtitle: 'Price on request • Srinagar, Gulmarg, Pahalgam, Mughal Gardens & Sonamarg',
-    priceLabel: 'Price on request',
+    subtitle: 'From ₹16,999 per person • Srinagar, Gulmarg, Pahalgam, Mughal Gardens & Sonamarg',
+    priceLabel: 'From ₹16,999 per person',
     category: 'Classic',
     image: IMAGES.kashmirLake,
     imageAlt: 'Classic Kashmir',
@@ -156,8 +170,8 @@ export const PACKAGES: TourPackage[] = [
     title: 'Kashmir Honeymoon Retreat, 5 Nights / 6 Days',
     shortTitle: 'Kashmir Honeymoon Retreat',
     duration: '5 Nights / 6 Days',
-    subtitle: 'Price on request • Dal Lake Houseboat, Gulmarg, Pahalgam & Srinagar',
-    priceLabel: 'Price on request',
+    subtitle: 'From ₹39,999 per couple • Dal Lake Houseboat, Gulmarg, Pahalgam & Srinagar',
+    priceLabel: 'From ₹39,999 per couple',
     category: 'Honeymoon',
     image: IMAGES.mountainLodge,
     imageAlt: 'Kashmir Honeymoon Retreat mountain stay',
@@ -223,8 +237,8 @@ export const PACKAGES: TourPackage[] = [
     title: 'Gulmarg Snow Escape, 3 Nights / 4 Days',
     shortTitle: 'Gulmarg Snow Escape',
     duration: '3 Nights / 4 Days',
-    subtitle: 'Price on request • Srinagar, Tangmarg & Gulmarg',
-    priceLabel: 'Price on request',
+    subtitle: 'From ₹15,499 per person • Srinagar, Tangmarg & Gulmarg',
+    priceLabel: 'From ₹15,499 per person',
     category: 'Snow & Winter',
     image: IMAGES.gulmargSnow,
     imageAlt: 'Snow-covered meadows and pine trees in Gulmarg, Kashmir',
@@ -278,8 +292,8 @@ export const PACKAGES: TourPackage[] = [
     title: 'Pahalgam & Lidder Valley Break, 4 Nights / 5 Days',
     shortTitle: 'Pahalgam & Lidder Valley',
     duration: '4 Nights / 5 Days',
-    subtitle: 'Price on request • Srinagar, Pampore, Pahalgam & Mughal Gardens',
-    priceLabel: 'Price on request',
+    subtitle: 'From ₹13,999 per person • Srinagar, Pampore, Pahalgam & Mughal Gardens',
+    priceLabel: 'From ₹13,999 per person',
     category: 'Family',
     image: IMAGES.alpineMeadow,
     imageAlt: 'High alpine valley and river meadows of Pahalgam',
@@ -338,8 +352,8 @@ export const PACKAGES: TourPackage[] = [
     title: 'Grand Family Kashmir Circuit, 6 Nights / 7 Days',
     shortTitle: 'Grand Family Kashmir',
     duration: '6 Nights / 7 Days',
-    subtitle: 'Price on request • Srinagar, Gulmarg, Pahalgam, Doodhpathri & Sonamarg',
-    priceLabel: 'Price on request',
+    subtitle: 'From ₹21,499 per person • Srinagar, Gulmarg, Pahalgam, Doodhpathri & Sonamarg',
+    priceLabel: 'From ₹21,499 per person',
     category: 'Family',
     image: IMAGES.autumnValley,
     imageAlt: 'Kashmir autumn valley landscape',
@@ -410,8 +424,8 @@ export const PACKAGES: TourPackage[] = [
     title: 'Sonamarg & Ladakh Overland, 7 Nights / 8 Days',
     shortTitle: 'Sonamarg & Ladakh Overland',
     duration: '7 Nights / 8 Days',
-    subtitle: 'Price on request • Srinagar, Sonamarg, Kargil, Leh & Pangong Lake',
-    priceLabel: 'Price on request',
+    subtitle: 'From ₹29,999 per person • Srinagar, Sonamarg, Kargil, Leh & Pangong Lake',
+    priceLabel: 'From ₹29,999 per person',
     category: 'Overland',
     image: IMAGES.ladakhMonastery,
     imageAlt: 'Ladakh monastery overlooking high mountain valley',
@@ -816,3 +830,149 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
+export interface VehicleItem {
+  id: string;
+  name: string;
+  capacity: string;
+  idealFor: string;
+  image: string;
+  imageAlt: string;
+  whatsappMessage: string;
+}
+
+export const VEHICLES: VehicleItem[] = [
+  {
+    id: 'sedan',
+    name: 'Sedan (Dzire / Etios)',
+    capacity: 'Up to 4 guests',
+    idealFor: 'Couples & small families with light luggage',
+    image: IMAGES.vehicleSedan,
+    imageAlt: 'White Sedan Dzire/Etios style car on a scenic Kashmir mountain road',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like to enquire about booking a Sedan (Dzire/Etios) for my Kashmir trip.',
+  },
+  {
+    id: 'creta',
+    name: 'Hyundai Creta',
+    capacity: 'Up to 4 guests',
+    idealFor: 'Extra ground clearance and smooth mountain comfort',
+    image: IMAGES.vehicleCreta,
+    imageAlt: 'White Hyundai Creta compact SUV overlooking green Kashmir hills',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like to enquire about booking a Hyundai Creta for my Kashmir trip.',
+  },
+  {
+    id: 'ertiga',
+    name: 'Ertiga',
+    capacity: 'Up to 6 guests',
+    idealFor: 'Practical 6-seater MPV for medium families',
+    image: IMAGES.vehicleErtiga,
+    imageAlt: 'Silver Maruti Ertiga family MPV on a scenic Kashmir river highway',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like to enquire about booking an Ertiga for my Kashmir trip.',
+  },
+  {
+    id: 'innova-crysta',
+    name: 'Innova / Innova Crysta',
+    capacity: 'Up to 6 guests',
+    idealFor: 'Spacious premium SUV ideal for long valley & Ladakh drives',
+    image: IMAGES.vehicleInnova,
+    imageAlt: 'White Toyota Innova Crysta on a scenic Pahalgam river road in Kashmir',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like to enquire about booking an Innova / Innova Crysta for my Kashmir trip.',
+  },
+  {
+    id: 'tempo-traveller',
+    name: 'Tempo Traveller',
+    capacity: '12 to 17 guests',
+    idealFor: 'Joint families, friends & corporate group tours',
+    image: IMAGES.vehicleTempo,
+    imageAlt: 'White Tempo Traveller tourist van parked on a Kashmir mountain highway',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like to enquire about booking a Tempo Traveller (12 to 17 guests) for my Kashmir trip.',
+  },
+];
+
+export const VEHICLE_OPTIONS = [
+  'Sedan (Dzire/Etios) — up to 4 guests',
+  'Hyundai Creta — up to 4 guests',
+  'Ertiga — up to 6 guests',
+  'Innova / Innova Crysta — up to 6 guests',
+  'Tempo Traveller — 12 to 17 guests',
+  'Not sure yet (recommend for me)',
+] as const;
+
+export interface StayCategoryItem {
+  id: string;
+  title: string;
+  tierLabel: string;
+  priceNote: string;
+  description: string;
+  highlights: string[];
+  image: string;
+  imageAlt: string;
+  whatsappMessage: string;
+}
+
+export const STAY_CATEGORIES: StayCategoryItem[] = [
+  {
+    id: '3-star',
+    title: '3-Star (Comfortable)',
+    tierLabel: 'Base Package Category',
+    priceNote: 'Included in indicative package prices (twin sharing)',
+    description:
+      'Clean, well-located hotels with warm hospitality, neat rooms, and practical heating options in winter.',
+    highlights: ['Clean en-suite rooms', 'Twin/double sharing', 'Meals as per confirmed plan'],
+    image: IMAGES.stayThreeStar,
+    imageAlt: 'Clean comfortable 3-star Kashmiri hotel bedroom with mountain view',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for a 3-Star (comfortable) stay option for my Kashmir trip.',
+  },
+  {
+    id: '4-star',
+    title: '4-Star (Premium)',
+    tierLabel: 'Upgrade Category',
+    priceNote: 'Price on request',
+    description:
+      'Refined boutique properties and scenic valley resorts featuring spacious interiors, better views, and elevated dining.',
+    highlights: ['Spacious upgraded rooms', 'Prime valley locations', 'Meals as per confirmed plan'],
+    image: IMAGES.stayFourStar,
+    imageAlt: 'Premium 4-star Kashmiri resort room with walnut woodwork and balcony',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like a quote for a 4-Star (premium) stay option for my Kashmir trip.',
+  },
+  {
+    id: '5-star',
+    title: '5-Star (Luxury)',
+    tierLabel: 'Luxury Category',
+    priceNote: 'Price on request',
+    description:
+      'Top-tier Himalayan resorts and heritage luxury hotels in Srinagar, Gulmarg, and Pahalgam with panoramic views.',
+    highlights: ['Luxury suites & views', 'Full resort amenities', 'Meals as per confirmed plan'],
+    image: IMAGES.stayFiveStar,
+    imageAlt: 'Luxury 5-star Kashmir suite with fireplace and snowy mountain windows',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like a quote for a 5-Star (luxury) stay option for my Kashmir trip.',
+  },
+  {
+    id: 'dal-lake-houseboat',
+    title: 'Dal Lake Houseboat',
+    tierLabel: 'Signature Kashmir Stay',
+    priceNote: 'Price on request',
+    description:
+      'Classic carved cedarwood houseboats moored on calm Dal Lake waters, paired with sunset shikara rides.',
+    highlights: ['Carved cedarwood interiors', 'Lakefront veranda', 'Meals as per confirmed plan'],
+    image: IMAGES.stayHouseboat,
+    imageAlt: 'Traditional carved cedarwood houseboat moored on Dal Lake with shikara boat',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like a quote for a Dal Lake Houseboat stay for my Kashmir trip.',
+  },
+];
+
+export const HOTEL_CATEGORY_OPTIONS = [
+  '3-Star (comfortable)',
+  '4-Star (premium)',
+  '5-Star (luxury)',
+  'Dal Lake Houseboat',
+  'Mix of Hotel + Houseboat',
+] as const;

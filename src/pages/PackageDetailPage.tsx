@@ -2,7 +2,7 @@ import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
-import { buildWhatsAppUrl, PACKAGES } from '../data/voyajesData';
+import { buildWhatsAppUrl, PACKAGES, PRICE_NOTE } from '../data/voyajesData';
 
 export default function PackageDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -41,6 +41,8 @@ export default function PackageDetailPage() {
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
             {pkg.title}
           </h1>
+          <p className="font-title text-title-lg text-gold">{pkg.priceLabel}</p>
+          <p className="font-body text-body-sm text-white/85 max-w-2xl">{PRICE_NOTE}</p>
           <p className="font-body text-body-md text-white/90 max-w-2xl">{pkg.subtitle}</p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 pt-1 w-full sm:w-auto">
             <a
@@ -102,10 +104,14 @@ export default function PackageDetailPage() {
               ))}
             </ul>
           </div>
-          <p className="md:col-span-2 font-body text-body-sm text-on-surface-variant">
-            Special extras (such as flower bed, candlelight dinner, or cake arrangements) are
-            available on request, charged extra.
-          </p>
+          <div className="md:col-span-2 rounded-lg bg-white border border-outline-variant/60 p-4 flex flex-col gap-1.5 font-body text-body-sm text-on-surface-variant">
+            <p className="font-label text-label-sm text-navy">{pkg.priceLabel}</p>
+            <p>{PRICE_NOTE}</p>
+            <p>
+              Special extras (such as flower bed, candlelight dinner, or cake arrangements) are
+              available on request, charged extra.
+            </p>
+          </div>
         </div>
       </section>
     </main>

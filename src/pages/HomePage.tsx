@@ -6,6 +6,8 @@ import PageMeta from '../components/PageMeta';
 import PackageQuickViewModal from '../components/PackageQuickViewModal';
 import SafeImage from '../components/SafeImage';
 import SocialLinks from '../components/SocialLinks';
+import StayCategoriesSection from '../components/StayCategoriesSection';
+import VehiclesSection from '../components/VehiclesSection';
 import {
   BRAND,
   buildWhatsAppUrl,
@@ -13,6 +15,7 @@ import {
   FAQ_ITEMS,
   IMAGES,
   PACKAGES,
+  PRICE_NOTE,
   SERVICES,
   TourPackage,
 } from '../data/voyajesData';
@@ -110,8 +113,9 @@ export default function HomePage() {
               Winter in Gulmarg
             </h2>
             <p className="font-body text-body-md text-on-surface-variant">
-              Fresh powdery snow, towering deodar pines, and the iconic Gulmarg Gondola. Price on
-              request — meals as per confirmed plan.
+              Fresh powdery snow, towering deodar pines, and the iconic Gulmarg Gondola.{' '}
+              <strong className="text-navy">{gulmargPackage.priceLabel}</strong> — meals as per
+              confirmed plan.
             </p>
           </div>
 
@@ -201,7 +205,9 @@ export default function HomePage() {
                 <p className="font-body text-body-md text-on-surface-variant flex-1">
                   {pkg.summary}
                 </p>
-                <p className="font-label text-label-sm text-navy/80">{pkg.priceLabel}</p>
+                <p className="font-label text-label-md text-navy bg-soft-slate/70 rounded-lg px-3 py-1.5 self-start">
+                  {pkg.priceLabel}
+                </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <button
                     type="button"
@@ -223,6 +229,10 @@ export default function HomePage() {
             </article>
           ))}
         </div>
+
+        <p className="mt-6 text-center font-body text-body-sm text-on-surface-variant max-w-3xl mx-auto">
+          {PRICE_NOTE}
+        </p>
       </section>
 
       {/* Spotlight: Classic Kashmir 6-Day Breakdown Preview */}
@@ -235,6 +245,7 @@ export default function HomePage() {
             <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-navy">
               {classicPackage.title}
             </h2>
+            <p className="font-title text-title-md text-royal-blue">{classicPackage.priceLabel}</p>
             <p className="font-body text-body-md text-on-surface-variant">
               {classicPackage.subtitle}
             </p>
@@ -338,6 +349,12 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Choose Your Stay */}
+      <StayCategoriesSection className="bg-white border-t border-outline-variant/40 mt-12 md:mt-16" />
+
+      {/* Our Vehicles */}
+      <VehiclesSection className="bg-surface-container-low border-y border-outline-variant/40" />
 
       {/* Destinations Grid */}
       <section className="mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16">

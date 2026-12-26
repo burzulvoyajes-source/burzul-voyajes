@@ -8,6 +8,7 @@ import {
   IMAGES,
   PackageCategory,
   PACKAGES,
+  PRICE_NOTE,
   TourPackage,
 } from '../data/voyajesData';
 
@@ -117,6 +118,9 @@ export default function PackagesPage() {
                 <p className="font-body text-body-md text-on-surface-variant flex-1">
                   {pkg.summary}
                 </p>
+                <p className="font-label text-label-md text-navy bg-soft-slate/70 rounded-lg px-3 py-1.5 self-start">
+                  {pkg.priceLabel}
+                </p>
                 <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
                   <button
                     type="button"
@@ -138,6 +142,10 @@ export default function PackagesPage() {
             </article>
           ))}
         </div>
+
+        <p className="text-center font-body text-body-sm text-on-surface-variant max-w-3xl mx-auto">
+          {PRICE_NOTE}
+        </p>
       </section>
       <PackageQuickViewModal pkg={quickViewPkg} onClose={() => setQuickViewPkg(null)} />
     </main>

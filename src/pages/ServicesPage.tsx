@@ -2,6 +2,8 @@ import { Check, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
+import StayCategoriesSection from '../components/StayCategoriesSection';
+import VehiclesSection from '../components/VehiclesSection';
 import { buildWhatsAppUrl, IMAGES, SERVICES } from '../data/voyajesData';
 
 export default function ServicesPage() {
@@ -57,6 +59,12 @@ export default function ServicesPage() {
           </article>
         ))}
       </section>
+
+      {/* Choose Your Stay */}
+      <StayCategoriesSection className="bg-surface-container-low border-t border-outline-variant/40" />
+
+      {/* Our Vehicles */}
+      <VehiclesSection className="bg-white border-t border-outline-variant/40" />
 
       {/* Call to Action */}
       <section className="px-4 md:px-6 py-10 bg-surface-container-low border-y border-outline-variant/40">

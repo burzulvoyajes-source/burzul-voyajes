@@ -1,6 +1,11 @@
 import { CheckCircle2, MessageCircle } from 'lucide-react';
 import { FormEvent, useState } from 'react';
-import { BRAND, buildWhatsAppUrl } from '../data/voyajesData';
+import {
+  BRAND,
+  buildWhatsAppUrl,
+  HOTEL_CATEGORY_OPTIONS,
+  VEHICLE_OPTIONS,
+} from '../data/voyajesData';
 
 const DESTINATION_OPTIONS = [
   'Classic Kashmir (Srinagar, Gulmarg, Pahalgam, Sonamarg)',
@@ -16,6 +21,8 @@ export default function HeroEnquiryForm() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [destination, setDestination] = useState(DESTINATION_OPTIONS[0]);
+  const [hotelCategory, setHotelCategory] = useState<string>(HOTEL_CATEGORY_OPTIONS[0]);
+  const [vehicle, setVehicle] = useState<string>(VEHICLE_OPTIONS[0]);
   const [travelDate, setTravelDate] = useState('');
   const [guests, setGuests] = useState('2');
   const [error, setError] = useState('');
@@ -34,6 +41,8 @@ export default function HeroEnquiryForm() {
       `Name: ${name.trim()}`,
       `Phone: ${phone.trim()}`,
       `Destination: ${destination}`,
+      `Hotel Category: ${hotelCategory}`,
+      `Vehicle: ${vehicle}`,
       travelDate ? `Travel Date: ${travelDate}` : '',
       `Guests: ${guests.trim() || '2'}`,
     ]
@@ -51,6 +60,8 @@ export default function HeroEnquiryForm() {
         phone: phone.trim(),
         email: '',
         package: destination,
+        hotelCategory,
+        vehicle,
         travelDate: travelDate.trim(),
         guests: guests.trim() || '2',
         message: 'Quick enquiry from Home banner form',
@@ -153,6 +164,42 @@ export default function HeroEnquiryForm() {
             className="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 font-body text-body-sm text-on-surface focus:border-navy focus:outline-none"
           >
             {DESTINATION_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="hero-hotel" className="font-label text-label-sm text-navy">
+            Hotel category
+          </label>
+          <select
+            id="hero-hotel"
+            value={hotelCategory}
+            onChange={(e) => setHotelCategory(e.target.value)}
+            className="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 font-body text-body-sm text-on-surface focus:border-navy focus:outline-none"
+          >
+            {HOTEL_CATEGORY_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="hero-vehicle" className="font-label text-label-sm text-navy">
+            Vehicle
+          </label>
+          <select
+            id="hero-vehicle"
+            value={vehicle}
+            onChange={(e) => setVehicle(e.target.value)}
+            className="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 font-body text-body-sm text-on-surface focus:border-navy focus:outline-none"
+          >
+            {VEHICLE_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
                 {opt}
               </option>

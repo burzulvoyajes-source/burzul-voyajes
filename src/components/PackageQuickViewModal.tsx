@@ -1,7 +1,7 @@
 import { ExternalLink, MessageCircle, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { buildWhatsAppUrl, TourPackage } from '../data/voyajesData';
+import { buildWhatsAppUrl, PRICE_NOTE, TourPackage } from '../data/voyajesData';
 import SafeImage from './SafeImage';
 
 interface PackageQuickViewModalProps {
@@ -52,6 +52,7 @@ export default function PackageQuickViewModal({ pkg, onClose }: PackageQuickView
               >
                 {pkg.title}
               </h2>
+              <p className="font-label text-label-md text-gold">{pkg.priceLabel}</p>
               <p className="font-body text-body-sm text-white/90">{pkg.subtitle}</p>
             </div>
             <button
@@ -106,10 +107,14 @@ export default function PackageQuickViewModal({ pkg, onClose }: PackageQuickView
             </div>
           </section>
 
-          <p className="font-body text-body-sm text-on-surface-variant">
-            Special extras (such as flower bed, candlelight dinner, or cake arrangements) are
-            available on request, charged extra.
-          </p>
+          <div className="rounded-lg bg-soft-slate/60 border border-outline-variant/50 p-3.5 flex flex-col gap-1.5 font-body text-body-sm text-on-surface-variant">
+            <p className="font-label text-label-sm text-navy">{pkg.priceLabel}</p>
+            <p>{PRICE_NOTE}</p>
+            <p>
+              Special extras (such as flower bed, candlelight dinner, or cake arrangements) are
+              available on request, charged extra.
+            </p>
+          </div>
         </div>
 
         {/* Footer actions */}
