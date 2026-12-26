@@ -74,8 +74,11 @@ export const IMAGES = {
   mountainLodge: '/src/assets/images/heritage_mountain_lodge_1798272197837.jpg',
   alpineMeadow: '/src/assets/images/journey_deosai_plateau_1798272200553.jpg',
   autumnValley: '/src/assets/images/journey_hunza_valley_1798272196469.jpg',
-  ladakhMonastery: '/src/assets/images/journal_ladakh_monastery_1798272197888.jpg',
+  ladakhMonastery: '/src/assets/images/ladakh_monastery_color_1798280763583.jpg',
   gulmargSnow: '/src/assets/images/gulmarg_snow_meadows_1798280167536.jpg',
+  gulmargGondola: '/src/assets/images/gulmarg_gondola_hero_1798280759849.jpg',
+  gulmargWinterTrail: '/src/assets/images/gulmarg_winter_trails_1798280761323.jpg',
+  gurezValley: '/src/assets/images/gurez_valley_kashmir_1798280759600.jpg',
   mughalGardens: '/src/assets/images/srinagar_mughal_gardens_1798280169463.jpg',
 } as const;
 
@@ -480,6 +483,60 @@ export const PACKAGES: TourPackage[] = [
       'Lunch, camel rides & personal expenses',
     ],
   },
+  {
+    slug: 'gurez-valley-escape',
+    title: 'Gurez Valley Escape, 3 Nights / 4 Days',
+    shortTitle: 'Gurez Valley Escape',
+    duration: '3 Nights / 4 Days',
+    subtitle: 'Price on request • Srinagar, Bandipora, Razdan Pass, Dawar & Tulail Valley',
+    priceLabel: 'Price on request',
+    category: 'Overland',
+    image: IMAGES.gurezValley,
+    imageAlt: 'Gurez Valley and Habba Khatoon peak beside the Kishanganga river in Kashmir',
+    itineraryHeading: '4-Day Itinerary',
+    whatsappMessage:
+      'Hi Burzul Voyajes, I would like details for Gurez Valley Escape, 3 Nights / 4 Days.',
+    summary:
+      'An offbeat high-valley journey over Razdan Pass to Dawar, Habba Khatoon peak, the turquoise Kishanganga River, and quiet wooden villages of Tulail.',
+    itinerary: [
+      {
+        day: 1,
+        title: 'Srinagar to Gurez Valley via Razdan Pass',
+        description:
+          'Morning pickup from Srinagar, scenic drive past Wular Lake and Bandipora over Razdan Pass (11,672 ft) into Dawar, Gurez Valley.',
+      },
+      {
+        day: 2,
+        title: 'Habba Khatoon & Kishanganga River',
+        description:
+          'Explore the iconic Habba Khatoon mountain viewpoint, Habba Khatoon spring, Dawar village lanes, and peaceful riverbanks along the Kishanganga.',
+      },
+      {
+        day: 3,
+        title: 'Tulail Valley excursion',
+        description:
+          'Drive deeper into the untouched villages and timber architecture of Tulail Valley (subject to road and local permissions), returning to Dawar for overnight stay.',
+      },
+      {
+        day: 4,
+        title: 'Return to Srinagar',
+        description:
+          'Morning check-out (meals as per confirmed plan) and scenic return drive over Razdan Pass to Srinagar hotel or airport.',
+      },
+    ],
+    includes: [
+      'Stay in Srinagar & Dawar (guesthouse / hotel as chosen)',
+      'Meals as per confirmed plan',
+      'Private SUV/cab for the entire Srinagar–Gurez route',
+      'All highway transfers and valley sightseeing',
+    ],
+    excludes: [
+      'Air or train tickets',
+      'Entry fees & local permit formalities (if required)',
+      'Lunch, activities & personal expenses',
+      'Special extras (on request, charged extra)',
+    ],
+  },
 ];
 
 export interface DestinationItem {
@@ -571,8 +628,21 @@ export const DESTINATIONS: DestinationItem[] = [
       'High-altitude monasteries, vast passes, Nubra Valley dunes, and the shifting blues of Pangong Lake connected directly from Srinagar.',
     highlights: ['Zoji La & Kargil route', 'Lamayuru Monastery', 'Nubra Valley', 'Pangong Tso'],
     image: IMAGES.ladakhMonastery,
-    imageAlt: 'Ladakh monastery on rocky mountain ridge',
+    imageAlt: 'Colorful Thiksey Monastery overlooking the Indus Valley in Ladakh',
     relatedPackageSlug: 'sonamarg-ladakh-overland',
+  },
+  {
+    slug: 'gurez-valley',
+    name: 'Gurez Valley',
+    region: 'Bandipora District',
+    driveTime: 'Approx. 5–6 hrs from Srinagar',
+    bestSeason: 'May–Sep',
+    description:
+      'Tucked high behind Razdan Pass, Gurez offers wooden Dard-Shin villages, the pyramid peak of Habba Khatoon, and the turquoise Kishanganga River.',
+    highlights: ['Razdan Pass', 'Habba Khatoon peak', 'Kishanganga River', 'Tulail Valley'],
+    image: IMAGES.gurezValley,
+    imageAlt: 'Gurez Valley and Habba Khatoon mountain peak in Kashmir',
+    relatedPackageSlug: 'gurez-valley-escape',
   },
 ];
 

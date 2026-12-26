@@ -9,7 +9,7 @@ export default function DestinationsPage() {
     <main className="flex-1">
       <PageMeta
         title="Destinations — Burzul Voyajes | Kashmir & Ladakh"
-        description="Explore Srinagar, Dal Lake, Gulmarg, Pahalgam, Sonamarg, Mughal Gardens, and Ladakh with drive times, seasons, and matching packages from Burzul Voyajes."
+        description="Explore Srinagar, Dal Lake, Gulmarg, Pahalgam, Sonamarg, Gurez Valley, Mughal Gardens, and Ladakh with drive times, seasons, and matching packages from Burzul Voyajes."
       />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
@@ -20,8 +20,8 @@ export default function DestinationsPage() {
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-navy/75" />
-        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col gap-3">
-          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col items-center text-center gap-3">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm">
             Burzul Voyajes • Across the Valley
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
@@ -29,7 +29,7 @@ export default function DestinationsPage() {
           </h1>
           <p className="font-body text-body-md text-white/90 max-w-xl">
             Explore with Burzul Voyajes — from Dal Lake’s sunset shikaras to the meadows of
-            Gulmarg, Pahalgam, Sonamarg, and the overland highway into Ladakh.
+            Gulmarg, Pahalgam, Sonamarg, Gurez Valley, and the overland highway into Ladakh.
           </p>
         </div>
       </section>

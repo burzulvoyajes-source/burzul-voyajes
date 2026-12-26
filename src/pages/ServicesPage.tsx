@@ -2,7 +2,7 @@ import { Check, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
-import { BRAND, buildWhatsAppUrl, IMAGES, SERVICES } from '../data/voyajesData';
+import { buildWhatsAppUrl, IMAGES, SERVICES } from '../data/voyajesData';
 
 export default function ServicesPage() {
   return (
@@ -20,8 +20,8 @@ export default function ServicesPage() {
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-navy/75" />
-        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col gap-3">
-          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col items-center text-center gap-3">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm">
             Burzul Voyajes • Local Support
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
@@ -71,21 +71,21 @@ export default function ServicesPage() {
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Link
-              to="/contact"
-              className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-6 py-3 font-label text-label-md hover:bg-gold/90 transition-colors"
-            >
-              Enquire
-            </Link>
             <a
-              href={buildWhatsAppUrl('Hi Burzul Voyajes, I would like a custom Kashmir quote.')}
+              href={buildWhatsAppUrl('Hi Burzul Voyajes, I would like a custom quote for your services.')}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-navy text-white px-6 py-3 font-label text-label-md hover:bg-royal-blue transition-colors"
+              className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-6 py-3 font-label text-label-md hover:bg-gold/90 transition-colors"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>WhatsApp</span>
+              <span>Send on WhatsApp</span>
             </a>
+            <Link
+              to="/#quick-enquiry"
+              className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-navy text-white px-6 py-3 font-label text-label-md hover:bg-royal-blue transition-colors"
+            >
+              Book Now
+            </Link>
           </div>
         </div>
       </section>

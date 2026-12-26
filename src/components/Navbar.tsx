@@ -23,7 +23,7 @@ export default function Navbar() {
         <div className="mx-auto max-w-6xl py-2 px-4 md:px-6 flex items-center justify-between gap-2">
           <p className="font-body text-body-sm text-on-primary/90">{BRAND.topBarText}</p>
           <Link
-            to="/contact"
+            to="/#quick-enquiry"
             className="inline-flex items-center gap-1 font-label text-label-sm text-gold hover:text-gold/85 transition-colors"
           >
             <span>{BRAND.topBarCta}</span>
@@ -34,36 +34,36 @@ export default function Navbar() {
 
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-outline-variant/60 shadow-sm">
-        <div className="mx-auto max-w-6xl px-4 md:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-6xl xl:max-w-7xl px-4 md:px-6 py-2 flex items-center justify-between gap-3">
           <Link
             to="/"
-            className="flex items-center gap-2.5 shrink-0 min-w-0"
+            className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0"
             aria-label={BRAND.logoAlt}
           >
             <img
               src={BRAND.logo}
               alt={BRAND.logoAlt}
-              className="h-12 sm:h-14 w-auto object-contain shrink-0"
+              className="h-14 sm:h-16 md:h-[72px] w-auto object-contain shrink-0"
             />
             <div className="flex flex-col leading-tight">
-              <span className="font-display font-bold text-base sm:text-xl tracking-wide text-navy uppercase whitespace-nowrap">
+              <span className="font-display font-bold text-lg sm:text-xl xl:text-2xl tracking-wide text-navy uppercase whitespace-nowrap">
                 {BRAND.name}
               </span>
-              <span className="hidden sm:block font-body text-[11px] text-on-surface-variant whitespace-nowrap">
+              <span className="hidden sm:block font-body text-xs text-on-surface-variant whitespace-nowrap">
                 Srinagar, Kashmir
               </span>
             </div>
           </Link>
 
           {/* Desktop navigation */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1">
             {NAV_LINKS.map((link) => {
               const active = isRouteActive(link.to);
               return (
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  className={`rounded-full px-2.5 xl:px-3.5 py-2 font-label text-label-md transition-colors whitespace-nowrap ${
+                  className={`rounded-full px-2 xl:px-3 py-2 font-label text-[13px] xl:text-label-md transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-soft-slate text-navy'
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-navy'
@@ -75,10 +75,10 @@ export default function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
-              to="/contact"
-              className="inline-flex items-center justify-center rounded-full bg-gold text-navy px-4 py-2.5 font-label text-label-md shadow-sm hover:bg-gold/90 transition-colors whitespace-nowrap"
+              to="/#quick-enquiry"
+              className="inline-flex items-center justify-center rounded-full bg-gold text-navy px-4 xl:px-5 py-2.5 font-label text-label-md shadow-sm hover:bg-gold/90 transition-colors whitespace-nowrap"
             >
               Book Now
             </Link>

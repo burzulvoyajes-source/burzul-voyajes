@@ -163,8 +163,8 @@ export default function ContactPage() {
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-navy/75" />
-        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col gap-3">
-          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col items-center text-center gap-3">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm">
             {BRAND.topBarText}
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
@@ -278,8 +278,8 @@ export default function ContactPage() {
           <div className="rounded-xl bg-white border border-outline-variant/70 p-5 md:p-7">
             <h2 className="font-headline text-headline-md text-navy mb-1">Send a Trip Enquiry</h2>
             <p className="font-body text-body-sm text-on-surface-variant mb-6">
-              Save your trip details here and optionally send them to Burzul Voyajes on WhatsApp
-              with your message prefilled.
+              Fill in your trip details and send them directly to Burzul Voyajes on WhatsApp (
+              {BRAND.phonePrimary}) with your message prefilled.
             </p>
 
             {submitted && (
@@ -454,7 +454,7 @@ export default function ContactPage() {
                   className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-8 py-3.5 font-label text-label-lg hover:bg-gold/90 disabled:opacity-70 transition-colors cursor-pointer"
                 >
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  <span>{submitting ? 'Opening WhatsApp...' : 'Send Enquiry on WhatsApp'}</span>
+                  <span>{submitting ? 'Opening WhatsApp...' : 'Send on WhatsApp'}</span>
                 </button>
                 <span className="font-body text-body-sm text-on-surface-variant">
                   Opens WhatsApp directly to {BRAND.phonePrimary} with your trip details.

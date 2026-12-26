@@ -1,4 +1,4 @@
-import { ExternalLink, X } from 'lucide-react';
+import { ExternalLink, MessageCircle, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { buildWhatsAppUrl, TourPackage } from '../data/voyajesData';
@@ -114,20 +114,14 @@ export default function PackageQuickViewModal({ pkg, onClose }: PackageQuickView
 
         {/* Footer actions */}
         <div className="border-t border-outline-variant/60 bg-white px-5 py-4 flex flex-wrap items-center gap-2.5 shrink-0">
-          <Link
-            to={`/contact?package=${pkg.slug}`}
-            onClick={onClose}
-            className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md hover:bg-gold/90 transition-colors"
-          >
-            Enquire
-          </Link>
           <a
             href={buildWhatsAppUrl(pkg.whatsappMessage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-navy text-white px-5 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md hover:bg-gold/90 transition-colors"
           >
-            WhatsApp
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Send on WhatsApp</span>
           </a>
           <Link
             to={`/packages/${pkg.slug}`}

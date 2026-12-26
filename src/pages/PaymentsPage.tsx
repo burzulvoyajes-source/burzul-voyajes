@@ -41,8 +41,8 @@ export default function PaymentsPage() {
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-navy/75" />
-        <div className="relative mx-auto max-w-5xl px-4 md:px-6 py-12 md:py-16 flex flex-col gap-3">
-          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+        <div className="relative mx-auto max-w-5xl px-4 md:px-6 py-12 md:py-16 flex flex-col items-center text-center gap-3">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm">
             Burzul Voyajes • UPI Payments
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">

@@ -36,8 +36,8 @@ export default function AboutPage() {
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-navy/75" />
-        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col gap-3">
-          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col items-center text-center gap-3">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm">
             Burzul Voyajes • Our Desk
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
@@ -98,7 +98,7 @@ export default function AboutPage() {
       {/* Why Travel With Us */}
       <section className="px-4 md:px-6 py-10 md:py-14 bg-surface-container-low border-y border-outline-variant/40">
         <div className="mx-auto max-w-6xl flex flex-col gap-8">
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-md text-navy">
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-md text-navy text-center">
             How we plan every trip
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
@@ -18,7 +18,7 @@ export default function PackageDetailPage() {
         title={`${pkg.title} — Burzul Voyajes`}
         description={`${pkg.summary} Meals as per confirmed plan. Planned in Srinagar by Burzul Voyajes.`}
       />
-      {/* Banner — exact Stitch structure */}
+      {/* Banner — centered for clean desktop and mobile fit */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage
           src={pkg.image}
@@ -27,35 +27,30 @@ export default function PackageDetailPage() {
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-navy/75" />
-        <div className="relative mx-auto max-w-4xl px-4 md:px-6 py-10 md:py-16 flex flex-col gap-4">
+        <div className="relative mx-auto max-w-4xl px-4 md:px-6 py-10 md:py-16 flex flex-col items-center text-center gap-4">
           <Link
             to="/packages"
-            className="inline-flex items-center gap-1 font-label text-label-sm text-white hover:text-gold transition-colors self-start"
+            className="inline-flex items-center gap-1 font-label text-label-sm text-white hover:text-gold transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>All Packages</span>
           </Link>
-          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm">
             Burzul Voyajes • {pkg.duration}
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
             {pkg.title}
           </h1>
-          <p className="font-body text-body-md text-white/90">{pkg.subtitle}</p>
-          <div className="flex flex-col sm:flex-row gap-3 pt-1">
-            <Link
-              to={`/contact?package=${pkg.slug}`}
-              className="w-full sm:w-auto sm:min-w-[180px] min-h-[48px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-6 py-3.5 font-label text-label-lg hover:bg-gold/90 transition-colors"
-            >
-              Enquire
-            </Link>
+          <p className="font-body text-body-md text-white/90 max-w-2xl">{pkg.subtitle}</p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-1 w-full sm:w-auto">
             <a
               href={buildWhatsAppUrl(pkg.whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto sm:min-w-[160px] min-h-[48px] inline-flex items-center justify-center rounded-full bg-white text-navy px-6 py-3.5 font-label text-label-lg hover:bg-soft-slate transition-colors"
+              className="w-full sm:w-auto sm:min-w-[200px] min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-6 py-3.5 font-label text-label-lg hover:bg-gold/90 transition-colors"
             >
-              WhatsApp
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+              <span>Send on WhatsApp</span>
             </a>
             <Link
               to="/payments"
@@ -69,7 +64,7 @@ export default function PackageDetailPage() {
 
       {/* Day-by-Day Itinerary */}
       <section className="mx-auto max-w-4xl px-4 md:px-6 py-10 md:py-14 flex flex-col gap-4">
-        <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-navy">
+        <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-navy text-center mb-2">
           {pkg.itineraryHeading}
         </h2>
         <div className="flex flex-col gap-4">

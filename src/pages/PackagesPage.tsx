@@ -35,7 +35,7 @@ export default function PackagesPage() {
     <main className="flex-1">
       <PageMeta
         title="Tour Packages — Burzul Voyajes | Kashmir & Ladakh"
-        description="Browse Classic Kashmir, Honeymoon, Gulmarg Snow Escape, Family Circuits, and Ladakh Overland packages from Burzul Voyajes, Srinagar."
+        description="Browse Classic Kashmir, Honeymoon, Gulmarg Snow Escape, Gurez Valley, Family Circuits, and Ladakh Overland packages from Burzul Voyajes, Srinagar."
       />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
@@ -46,8 +46,8 @@ export default function PackagesPage() {
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-navy/75" />
-        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col gap-3">
-          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm self-start">
+        <div className="relative mx-auto max-w-6xl px-4 md:px-6 py-12 md:py-16 flex flex-col items-center text-center gap-3">
+          <span className="rounded-full bg-gold text-navy px-3 py-1 font-label text-label-sm">
             Burzul Voyajes • Kashmir & Ladakh
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white">
@@ -62,7 +62,7 @@ export default function PackagesPage() {
 
       {/* Filter Bar + Grid */}
       <section className="mx-auto max-w-6xl px-4 md:px-6 py-10 md:py-14 flex flex-col gap-8">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter tour packages">
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Filter tour packages">
           {FILTERS.map((filter) => {
             const active = activeFilter === filter;
             return (

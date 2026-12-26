@@ -24,7 +24,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
+      <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body overflow-x-hidden">
         <Navbar />
         <div className="flex-1 flex flex-col">
           <Routes>
