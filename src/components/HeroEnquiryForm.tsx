@@ -17,6 +17,15 @@ const DESTINATION_OPTIONS = [
   'Custom Kashmir / Ladakh Trip',
 ];
 
+const SHORT_VEHICLE_LABELS: Record<string, string> = {
+  'Sedan (Dzire/Etios) — up to 4 guests': 'Sedan / Dzire (4)',
+  'Hyundai Creta — up to 4 guests': 'Hyundai Creta (4)',
+  'Ertiga — up to 6 guests': 'Ertiga (6)',
+  'Innova / Innova Crysta — up to 6 guests': 'Innova / Crysta (6)',
+  'Tempo Traveller — 12 to 17 guests': 'Tempo (12–17)',
+  'Not sure yet (recommend for me)': 'Recommend for me',
+};
+
 export default function HeroEnquiryForm() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -201,7 +210,7 @@ export default function HeroEnquiryForm() {
           >
             {VEHICLE_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
-                {opt}
+                {SHORT_VEHICLE_LABELS[opt] ?? opt}
               </option>
             ))}
           </select>
