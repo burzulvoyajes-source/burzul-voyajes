@@ -1,4 +1,4 @@
-import { CheckCircle2, ExternalLink, Mail, MapPin, Phone, QrCode } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Mail, MapPin, MessageCircle, Phone, QrCode } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SafeImage from '../components/SafeImage';
@@ -56,7 +56,21 @@ export default function ContactPage() {
     }
   }, [initialPkg]);
 
-  const handleSubmit = async (event: FormEvent) => {
+  const buildSubmittedWhatsAppText = (entry: SavedEnquiry) =>
+    [
+      `*New Trip Enquiry — ${BRAND.name}*`,
+      `Package: ${entry.packageTitle}`,
+      `Name: ${entry.name}`,
+      `Phone: ${entry.phone}`,
+      entry.email ? `Email: ${entry.email}` : '',
+      entry.travelDate ? `Travel Date: ${entry.travelDate}` : '',
+      `Guests: ${entry.guests}`,
+      entry.message ? `Notes: ${entry.message}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || !phone.trim()) {
       setError('Please enter your name and phone or WhatsApp number.');
@@ -81,6 +95,9 @@ export default function ContactPage() {
       }),
     };
 
+    const whatsappUrl = buildWhatsAppUrl(buildSubmittedWhatsAppText(entry));
+
+    // Quietly back up the enquiry to Netlify Forms without blocking WhatsApp
     try {
       const formBody = new URLSearchParams({
         'form-name': 'trip-enquiry',
@@ -93,15 +110,14 @@ export default function ContactPage() {
         message: entry.message,
       }).toString();
 
-      await fetch('/', {
+      void fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formBody,
-      });
+        keepalive: true,
+      }).catch(() => {});
     } catch {
-      // Keep local save + WhatsApp fallback active even if offline
-    } finally {
-      setSubmitting(false);
+      // Ignore background backup errors
     }
 
     const updated = [entry, ...savedEnquiries].slice(0, 5);
@@ -115,19 +131,21 @@ export default function ContactPage() {
     }
 
     setMessage('');
-  };
+    setSubmitting(false);
 
-  const buildSubmittedWhatsAppText = (entry: SavedEnquiry) =>
-    [
-      `Hi Burzul Voyajes, I would like details for ${entry.packageTitle}.`,
-      `Name: ${entry.name}`,
-      `Phone: ${entry.phone}`,
-      entry.travelDate ? `Travel Date: ${entry.travelDate}` : '',
-      `Guests: ${entry.guests}`,
-      entry.message ? `Notes: ${entry.message}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
+    // Open WhatsApp immediately in a new tab using a synchronous anchor click
+    try {
+      const link = document.createElement('a');
+      link.href = whatsappUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch {
+      // Confirmation card below also shows a direct WhatsApp button
+    }
+  };
 
   return (
     <main className="flex-1">
@@ -265,11 +283,11 @@ export default function ContactPage() {
                   <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-label text-label-md text-navy">
-                      Enquiry submitted for {submitted.name}
+                      Opening WhatsApp for {submitted.name}
                     </p>
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      Sent to our Srinagar desk. You can also message us directly on WhatsApp or
-                      view our UPI QR after confirming your quote.
+                      Tap Send inside WhatsApp to deliver your enquiry to {BRAND.phonePrimary}. If
+                      WhatsApp didn&apos;t open automatically, tap the button below.
                     </p>
                   </div>
                 </div>
@@ -278,9 +296,10 @@ export default function ContactPage() {
                     href={buildWhatsAppUrl(buildSubmittedWhatsAppText(submitted))}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md hover:bg-gold/90 transition-colors"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md hover:bg-gold/90 transition-colors"
                   >
-                    Send on WhatsApp
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>Open WhatsApp Now</span>
                   </a>
                   <Link
                     to="/payments"
@@ -427,12 +446,13 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-8 py-3.5 font-label text-label-lg hover:bg-gold/90 disabled:opacity-70 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-8 py-3.5 font-label text-label-lg hover:bg-gold/90 disabled:opacity-70 transition-colors cursor-pointer"
                 >
-                  {submitting ? 'Sending...' : 'Send Enquiry'}
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  <span>{submitting ? 'Opening WhatsApp...' : 'Send Enquiry on WhatsApp'}</span>
                 </button>
                 <span className="font-body text-body-sm text-on-surface-variant">
-                  Sent directly to our Srinagar desk & ready for WhatsApp.
+                  Opens WhatsApp directly to {BRAND.phonePrimary} with your trip details.
                 </span>
               </div>
             </form>
