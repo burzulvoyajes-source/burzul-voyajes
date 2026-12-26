@@ -246,6 +246,7 @@ export default function HomePage() {
               {classicPackage.title}
             </h2>
             <p className="font-title text-title-md text-royal-blue">{classicPackage.priceLabel}</p>
+            <p className="font-body text-body-sm text-on-surface-variant -mt-2">{PRICE_NOTE}</p>
             <p className="font-body text-body-md text-on-surface-variant">
               {classicPackage.subtitle}
             </p>

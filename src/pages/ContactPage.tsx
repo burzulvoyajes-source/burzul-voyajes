@@ -537,6 +537,8 @@ export default function ContactPage() {
                     <p className="font-body text-body-sm text-on-surface-variant">
                       {item.name} • {item.guests} guest{item.guests === '1' ? '' : 's'}
                       {item.travelDate ? ` • ${item.travelDate}` : ''}
+                      {item.hotelCategory ? ` • ${item.hotelCategory}` : ''}
+                      {item.vehicle ? ` • ${item.vehicle}` : ''}
                     </p>
                   </div>
                 ))}
