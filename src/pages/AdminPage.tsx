@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  ExternalLink,
   Inbox,
   LogIn,
   LogOut,
@@ -14,7 +15,8 @@ import {
   Snowflake,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   collection,
   deleteDoc,
@@ -134,8 +136,15 @@ export default function AdminPage() {
   const [mealHikePercent, setMealHikePercent] = useState<number>(settings.mealHikePercent);
   const [snowBannerNote, setSnowBannerNote] = useState<string>(settings.snowBannerNote);
 
-  // Editable Package Rates
-  const [draftRates, setDraftRates] = useState<Record<string, LivePackageRate>>({});
+  // Editable Package Rates (guarded so saving 1 package doesn't overwrite unsaved edits on others)
+  const [draftRates, setDraftRates] = useState<Record<string, LivePackageRate>>(() => {
+    const initial: Record<string, LivePackageRate> = {};
+    for (const pkg of PACKAGES) {
+      initial[pkg.slug] = { ...(ratesMap[pkg.slug] ?? DEFAULT_PACKAGE_RATES[pkg.slug]) };
+    }
+    return initial;
+  });
+  const syncedPricingRef = useRef(false);
 
   // Costing Calculator state
   const [costing, setCosting] = useState<CostingSheetState>({
@@ -157,29 +166,30 @@ export default function AdminPage() {
   const [enquiriesLoaded, setEnquiriesLoaded] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  // Sync local drafts when live pricing changes
+  // Sync local drafts once after initial Firestore fetch completes
   useEffect(() => {
+    if (syncedPricingRef.current) return;
     setActiveSeason(settings.activeSeason);
     setHotelHikePercent(settings.hotelHikePercent);
     setCabHikePercent(settings.cabHikePercent);
     setMealHikePercent(settings.mealHikePercent);
     setSnowBannerNote(settings.snowBannerNote);
-  }, [settings]);
-
-  useEffect(() => {
     const next: Record<string, LivePackageRate> = {};
     for (const pkg of PACKAGES) {
       const live = ratesMap[pkg.slug] ?? DEFAULT_PACKAGE_RATES[pkg.slug];
       next[pkg.slug] = { ...live };
     }
     setDraftRates(next);
-  }, [ratesMap]);
+    if (Object.values(ratesMap).some((r) => Boolean(r.updatedAt))) {
+      syncedPricingRef.current = true;
+    }
+  }, [settings, ratesMap]);
 
   const showNotice = useCallback((type: 'ok' | 'err', text: string) => {
     setNotice({ type, text });
     window.setTimeout(() => {
       setNotice((curr) => (curr?.text === text ? null : curr));
-    }, 4500);
+    }, 6000);
   }, []);
 
   // Load saved costing preset when switching package inside Calculator
@@ -313,6 +323,88 @@ export default function AdminPage() {
     setSnowBannerNote(preset.note);
   };
 
+  // Weighted seasonal hike factor: 50% Hotel + 30% Cab + 20% Meals
+  const blendedHikePercent = Math.round(
+    (Number(hotelHikePercent) || 0) * 0.5 +
+      (Number(cabHikePercent) || 0) * 0.3 +
+      (Number(mealHikePercent) || 0) * 0.2,
+  );
+
+  const handleApplyHikesToDraftAndSave = async () => {
+    if (!user || !isAdmin) return;
+    const multiplier = Math.max(0.5, 1 + blendedHikePercent / 100);
+    const updatedDrafts: Record<string, LivePackageRate> = {};
+    for (const pkg of PACKAGES) {
+      const base = DEFAULT_PACKAGE_RATES[pkg.slug];
+      const currentDraft = draftRates[pkg.slug] ?? base;
+      const newAmount = base.onRequest
+        ? 0
+        : roundToSellingPrice(base.priceAmount * multiplier);
+      updatedDrafts[pkg.slug] = {
+        ...currentDraft,
+        priceAmount: newAmount,
+        seasonTag: activeSeason,
+      };
+    }
+    setDraftRates(updatedDrafts);
+    setBusyKey('apply-hikes');
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'pricingSettings', 'current'), {
+        activeSeason,
+        hotelHikePercent: Math.min(200, Math.max(-50, Number(hotelHikePercent) || 0)),
+        cabHikePercent: Math.min(200, Math.max(-50, Number(cabHikePercent) || 0)),
+        mealHikePercent: Math.min(200, Math.max(-50, Number(mealHikePercent) || 0)),
+        snowBannerNote: snowBannerNote.trim().slice(0, 180),
+        updatedAt: serverTimestamp(),
+        updatedBy: user.uid,
+      });
+      for (const pkg of PACKAGES) {
+        const rate = updatedDrafts[pkg.slug];
+        batch.set(doc(db, 'packageRates', pkg.slug), {
+          slug: pkg.slug,
+          priceAmount: Math.min(500000, Math.max(0, Math.round(Number(rate.priceAmount) || 0))),
+          priceUnit: rate.priceUnit === 'per couple' ? 'per couple' : 'per person',
+          onRequest: Boolean(rate.onRequest),
+          seasonTag: activeSeason,
+          customNote: (rate.customNote ?? '').trim().slice(0, 180),
+          updatedAt: serverTimestamp(),
+          updatedBy: user.uid,
+        });
+      }
+      await batch.commit();
+      await refreshPricing();
+      syncedPricingRef.current = true;
+      showNotice(
+        'ok',
+        `${activeSeason} (${blendedHikePercent >= 0 ? '+' : ''}${blendedHikePercent}%) applied to all package rates & saved live! Tap "View Website" to check.`,
+      );
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      try {
+        handleFirestoreError(error, OperationType.WRITE, 'packageRates');
+      } catch {
+        showNotice('err', `Could not save hiked rates: ${msg}`);
+      }
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleResetBasePrices = () => {
+    const next: Record<string, LivePackageRate> = {};
+    for (const pkg of PACKAGES) {
+      next[pkg.slug] = { ...DEFAULT_PACKAGE_RATES[pkg.slug] };
+    }
+    setActiveSeason('Normal');
+    setHotelHikePercent(0);
+    setCabHikePercent(0);
+    setMealHikePercent(0);
+    setSnowBannerNote('');
+    setDraftRates(next);
+    showNotice('ok', 'Base prices restored in the form — tap "Save All 7 Rates" to publish.');
+  };
+
   const handleSaveSingleRate = async (slug: string, customRate?: LivePackageRate) => {
     if (!user || !isAdmin) return;
     const rate = customRate ?? draftRates[slug];
@@ -320,7 +412,7 @@ export default function AdminPage() {
     setBusyKey(`rate-${slug}`);
     const path = `packageRates/${slug}`;
     try {
-      await setDoc(doc(db, 'packageRates', slug), {
+      const savedDoc: LivePackageRate = {
         slug,
         priceAmount: Math.min(500000, Math.max(0, Math.round(Number(rate.priceAmount) || 0))),
         priceUnit: rate.priceUnit === 'per couple' ? 'per couple' : 'per person',
@@ -330,16 +422,24 @@ export default function AdminPage() {
             ? rate.seasonTag
             : 'Normal',
         customNote: (rate.customNote ?? '').trim().slice(0, 180),
+      };
+      await setDoc(doc(db, 'packageRates', slug), {
+        ...savedDoc,
         updatedAt: serverTimestamp(),
         updatedBy: user.uid,
       });
+      setDraftRates((prev) => ({ ...prev, [slug]: savedDoc }));
       await refreshPricing();
-      showNotice('ok', `Live rate saved for ${slug}.`);
+      showNotice(
+        'ok',
+        `Saved live: ${formatRateLabel(savedDoc)}. Tap "View Website" to verify!`,
+      );
     } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
       try {
         handleFirestoreError(error, OperationType.WRITE, path);
       } catch {
-        showNotice('err', `Could not save rate for ${slug}.`);
+        showNotice('err', `Could not save ${slug}: ${msg}`);
       }
     } finally {
       setBusyKey(null);
@@ -366,12 +466,14 @@ export default function AdminPage() {
       }
       await batch.commit();
       await refreshPricing();
-      showNotice('ok', 'All 7 package rates updated live on your website.');
+      syncedPricingRef.current = true;
+      showNotice('ok', 'All 7 package rates updated live! Tap "View Website" to check.');
     } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
       try {
         handleFirestoreError(error, OperationType.WRITE, 'packageRates');
       } catch {
-        showNotice('err', 'Could not save all rates. Please try again.');
+        showNotice('err', `Could not save all rates: ${msg}`);
       }
     } finally {
       setBusyKey(null);
@@ -559,21 +661,30 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {user && (
-            <div className="flex items-center gap-3 self-start sm:self-center">
-              <span className="font-body text-body-sm text-white/85 hidden md:inline">
-                {user.email}
-              </span>
-              <button
-                type="button"
-                onClick={() => void signOutUser()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-4 py-2 font-label text-label-sm text-white transition-colors cursor-pointer"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gold text-navy hover:bg-gold/90 px-4 py-2 font-label text-label-sm transition-colors"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span>View Website</span>
+            </Link>
+            {user && (
+              <>
+                <span className="font-body text-body-sm text-white/85 hidden md:inline">
+                  {user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void signOutUser()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-4 py-2 font-label text-label-sm text-white transition-colors cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Auth Gate */}
@@ -751,7 +862,20 @@ export default function AdminPage() {
                     />
                   </label>
 
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={busyKey === 'apply-hikes'}
+                      onClick={() => void handleApplyHikesToDraftAndSave()}
+                      className="inline-flex items-center gap-2 rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md hover:bg-gold/90 disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
+                    >
+                      <Snowflake className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {busyKey === 'apply-hikes'
+                          ? 'Applying...'
+                          : `Apply Hikes (${blendedHikePercent >= 0 ? '+' : ''}${blendedHikePercent}%) to All Rates`}
+                      </span>
+                    </button>
                     <button
                       type="button"
                       disabled={busyKey === 'settings'}
@@ -759,9 +883,22 @@ export default function AdminPage() {
                       className="inline-flex items-center gap-2 rounded-full bg-navy text-white px-5 py-2.5 font-label text-label-md hover:bg-royal-blue disabled:opacity-60 transition-colors cursor-pointer"
                     >
                       <Save className="h-4 w-4" aria-hidden="true" />
-                      <span>{busyKey === 'settings' ? 'Saving...' : 'Save Season Settings'}</span>
+                      <span>{busyKey === 'settings' ? 'Saving...' : 'Save Banner & Hikes Only'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetBasePrices}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-white text-navy px-4 py-2.5 font-label text-label-sm hover:bg-soft-slate transition-colors cursor-pointer"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Reset Base Prices</span>
                     </button>
                   </div>
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    Blended hike uses 50% Hotel + 30% Cab + 20% Meal against your normal base
+                    rates. Saved rates update this site immediately (push to GitHub once so{' '}
+                    <strong>burzulvoyajes.netlify.app</strong> gets this Admin system too).
+                  </p>
                 </section>
 
                 {/* Live Package Rates Editor */}
