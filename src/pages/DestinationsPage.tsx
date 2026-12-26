@@ -1,11 +1,16 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import { DESTINATIONS, IMAGES } from '../data/voyajesData';
 
 export default function DestinationsPage() {
   return (
     <main className="flex-1">
+      <PageMeta
+        title="Destinations — Burzul Voyajes | Kashmir & Ladakh"
+        description="Explore Srinagar, Dal Lake, Gulmarg, Pahalgam, Sonamarg, Mughal Gardens, and Ladakh with drive times, seasons, and matching packages from Burzul Voyajes."
+      />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage

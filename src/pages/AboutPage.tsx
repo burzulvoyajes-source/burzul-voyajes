@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import SocialLinks from '../components/SocialLinks';
 import { BRAND, buildWhatsAppUrl, IMAGES } from '../data/voyajesData';
@@ -22,6 +23,10 @@ const PILLARS = [
 export default function AboutPage() {
   return (
     <main className="flex-1">
+      <PageMeta
+        title="About Burzul Voyajes — Srinagar, Kashmir"
+        description="Learn about Burzul Voyajes in Saidpora Eidgah, Srinagar, led by Proprietor Husafa Ibni Bilal. Transparent inclusions and local Kashmir & Ladakh travel planning."
+      />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage

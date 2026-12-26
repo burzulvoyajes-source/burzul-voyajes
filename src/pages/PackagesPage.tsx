@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
+import PackageQuickViewModal from '../components/PackageQuickViewModal';
 import SafeImage from '../components/SafeImage';
 import {
   buildWhatsAppUrl,
   IMAGES,
   PackageCategory,
   PACKAGES,
+  TourPackage,
 } from '../data/voyajesData';
 
 type FilterOption = 'All' | PackageCategory;
@@ -21,6 +24,7 @@ const FILTERS: FilterOption[] = [
 
 export default function PackagesPage() {
   const [activeFilter, setActiveFilter] = useState<FilterOption>('All');
+  const [quickViewPkg, setQuickViewPkg] = useState<TourPackage | null>(null);
 
   const filteredPackages =
     activeFilter === 'All'
@@ -29,6 +33,10 @@ export default function PackagesPage() {
 
   return (
     <main className="flex-1">
+      <PageMeta
+        title="Tour Packages — Burzul Voyajes | Kashmir & Ladakh"
+        description="Browse Classic Kashmir, Honeymoon, Gulmarg Snow Escape, Family Circuits, and Ladakh Overland packages from Burzul Voyajes, Srinagar."
+      />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage
@@ -110,12 +118,13 @@ export default function PackagesPage() {
                   {pkg.summary}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-                  <Link
-                    to={`/packages/${pkg.slug}`}
-                    className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full bg-navy text-white px-4 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => setQuickViewPkg(pkg)}
+                    className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full bg-navy text-white px-4 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors cursor-pointer"
                   >
-                    View Details
-                  </Link>
+                    Quick Preview
+                  </button>
                   <a
                     href={buildWhatsAppUrl(pkg.whatsappMessage)}
                     target="_blank"
@@ -130,6 +139,7 @@ export default function PackagesPage() {
           ))}
         </div>
       </section>
+      <PackageQuickViewModal pkg={quickViewPkg} onClose={() => setQuickViewPkg(null)} />
     </main>
   );
 }

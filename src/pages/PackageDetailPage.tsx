@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import { buildWhatsAppUrl, PACKAGES } from '../data/voyajesData';
 
@@ -13,6 +14,10 @@ export default function PackageDetailPage() {
 
   return (
     <main className="flex-1">
+      <PageMeta
+        title={`${pkg.title} — Burzul Voyajes`}
+        description={`${pkg.summary} Meals as per confirmed plan. Planned in Srinagar by Burzul Voyajes.`}
+      />
       {/* Banner — exact Stitch structure */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage
@@ -102,6 +107,10 @@ export default function PackageDetailPage() {
               ))}
             </ul>
           </div>
+          <p className="md:col-span-2 font-body text-body-sm text-on-surface-variant">
+            Special extras (such as flower bed, candlelight dinner, or cake arrangements) are
+            available on request, charged extra.
+          </p>
         </div>
       </section>
     </main>

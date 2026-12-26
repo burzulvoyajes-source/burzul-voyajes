@@ -1,5 +1,6 @@
 import { CheckCircle2, Download, Mail, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import { BRAND, buildWhatsAppUrl, IMAGES } from '../data/voyajesData';
 
@@ -27,6 +28,10 @@ const STEPS = [
 export default function PaymentsPage() {
   return (
     <main className="flex-1">
+      <PageMeta
+        title="UPI Payments — Burzul Voyajes | Pay Booking Advance"
+        description="Pay your confirmed Burzul Voyajes booking advance via Google Pay, PhonePe, Paytm, or any UPI app using our official QR code and verify on WhatsApp."
+      />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage

@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import { BOOKING_TERMS, BRAND, buildWhatsAppUrl, IMAGES } from '../data/voyajesData';
 
 export default function BookingTermsPage() {
   return (
     <main className="flex-1">
+      <PageMeta
+        title="Booking Terms — Burzul Voyajes | Policies & Guidelines"
+        description="Read Burzul Voyajes booking terms covering quotes, advance payments, cancellations, weather conditions, Gulmarg Gondola tickets, and local union cabs."
+      />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage

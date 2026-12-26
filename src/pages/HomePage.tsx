@@ -1,6 +1,8 @@
 import { ArrowRight, Check, ChevronDown, MapPin, Phone, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
+import PackageQuickViewModal from '../components/PackageQuickViewModal';
 import SafeImage from '../components/SafeImage';
 import SocialLinks from '../components/SocialLinks';
 import {
@@ -11,6 +13,7 @@ import {
   IMAGES,
   PACKAGES,
   SERVICES,
+  TourPackage,
 } from '../data/voyajesData';
 
 export default function HomePage() {
@@ -20,9 +23,14 @@ export default function HomePage() {
   const topDestinations = DESTINATIONS.slice(0, 4);
   const [selectedSlug, setSelectedSlug] = useState(PACKAGES[0].slug);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [quickViewPkg, setQuickViewPkg] = useState<TourPackage | null>(null);
 
   return (
     <main className="flex-1">
+      <PageMeta
+        title="Burzul Voyajes — Srinagar, Kashmir Tour Packages"
+        description="Burzul Voyajes plans custom Kashmir & Ladakh tour packages, Dal Lake houseboats, and private cab itineraries directly from Saidpora Eidgah, Srinagar."
+      />
       {/* Hero Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage
@@ -164,13 +172,14 @@ export default function HomePage() {
                   {pkg.summary}
                 </p>
                 <p className="font-label text-label-sm text-navy/80">{pkg.priceLabel}</p>
-                <div className="flex items-center gap-2.5 pt-1">
-                  <Link
-                    to={`/packages/${pkg.slug}`}
-                    className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full bg-navy text-white px-4 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors"
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setQuickViewPkg(pkg)}
+                    className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full bg-navy text-white px-4 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors cursor-pointer"
                   >
-                    View Itinerary
-                  </Link>
+                    Quick Preview
+                  </button>
                   <a
                     href={buildWhatsAppUrl(pkg.whatsappMessage)}
                     target="_blank"
@@ -210,12 +219,19 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setQuickViewPkg(classicPackage)}
+                className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-navy text-white px-6 py-3 font-label text-label-lg hover:bg-royal-blue transition-colors cursor-pointer"
+              >
+                Quick Preview Pop-Up
+              </button>
               <Link
                 to="/packages/classic-kashmir"
-                className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-navy text-white px-6 py-3 font-label text-label-lg hover:bg-royal-blue transition-colors"
+                className="min-h-[48px] inline-flex items-center justify-center rounded-full border border-navy text-navy px-6 py-3 font-label text-label-lg hover:bg-soft-slate transition-colors"
               >
-                Full 6-Day Itinerary
+                Full 6-Day Page
               </Link>
               <Link
                 to="/contact?package=classic-kashmir"
@@ -410,6 +426,7 @@ export default function HomePage() {
           })}
         </div>
       </section>
+      <PackageQuickViewModal pkg={quickViewPkg} onClose={() => setQuickViewPkg(null)} />
     </main>
   );
 }

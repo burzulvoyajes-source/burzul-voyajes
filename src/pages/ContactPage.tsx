@@ -1,6 +1,7 @@
 import { CheckCircle2, ExternalLink, Mail, MapPin, MessageCircle, Phone, QrCode } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import SocialLinks from '../components/SocialLinks';
 import { BRAND, buildWhatsAppUrl, IMAGES, PACKAGES } from '../data/voyajesData';
@@ -149,6 +150,10 @@ export default function ContactPage() {
 
   return (
     <main className="flex-1">
+      <PageMeta
+        title="Contact Burzul Voyajes — Srinagar Desk & WhatsApp"
+        description="Contact Burzul Voyajes in Saidpora Eidgah, Srinagar via WhatsApp, phone, email, or our trip enquiry form. View our Google Maps office location."
+      />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage

@@ -1,11 +1,16 @@
-import { Check, Phone } from 'lucide-react';
+import { Check, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import SafeImage from '../components/SafeImage';
 import { BRAND, buildWhatsAppUrl, IMAGES, SERVICES } from '../data/voyajesData';
 
 export default function ServicesPage() {
   return (
     <main className="flex-1">
+      <PageMeta
+        title="Services — Burzul Voyajes | Hotels, Houseboats & Cabs"
+        description="Custom Kashmir itineraries, hotels & houseboats, private cabs, honeymoon & family tours (extras on request, charged extra), and Gondola guidance from Srinagar."
+      />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
         <SafeImage
@@ -78,7 +83,7 @@ export default function ServicesPage() {
               rel="noopener noreferrer"
               className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-navy text-white px-6 py-3 font-label text-label-md hover:bg-royal-blue transition-colors"
             >
-              <Phone className="h-4 w-4" aria-hidden="true" />
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>WhatsApp</span>
             </a>
           </div>

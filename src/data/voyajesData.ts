@@ -75,6 +75,8 @@ export const IMAGES = {
   alpineMeadow: '/src/assets/images/journey_deosai_plateau_1798272200553.jpg',
   autumnValley: '/src/assets/images/journey_hunza_valley_1798272196469.jpg',
   ladakhMonastery: '/src/assets/images/journal_ladakh_monastery_1798272197888.jpg',
+  gulmargSnow: '/src/assets/images/gulmarg_snow_meadows_1798280167536.jpg',
+  mughalGardens: '/src/assets/images/srinagar_mughal_gardens_1798280169463.jpg',
 } as const;
 
 export const PACKAGES: TourPackage[] = [
@@ -129,7 +131,7 @@ export const PACKAGES: TourPackage[] = [
         day: 6,
         title: 'Airport drop',
         description:
-          'Morning breakfast and private transfer to Srinagar Airport for your departure flight.',
+          'Morning check-out (meals as per confirmed plan) and private transfer to Srinagar Airport for your departure flight.',
       },
     ],
     includes: [
@@ -165,9 +167,9 @@ export const PACKAGES: TourPackage[] = [
     itinerary: [
       {
         day: 1,
-        title: 'Arrival & Dal Lake houseboat welcome',
+        title: 'Arrival & Dal Lake houseboat check-in',
         description:
-          'Private Srinagar Airport pickup, warm Kahwa welcome on a Dal Lake houseboat, and a sunset shikara ride.',
+          'Private Srinagar Airport pickup, check-in to a Dal Lake houseboat, and a sunset shikara ride (special welcome extras on request, charged extra).',
       },
       {
         day: 2,
@@ -197,12 +199,12 @@ export const PACKAGES: TourPackage[] = [
         day: 6,
         title: 'Departure transfer',
         description:
-          'Breakfast at your hotel and private drop to Srinagar Airport.',
+          'Check-out (meals as per confirmed plan) and private drop to Srinagar Airport.',
       },
     ],
     includes: [
       'Stay (boutique hotel & 1 night Dal Lake houseboat)',
-      'Daily breakfast & dinner',
+      'Meals as per confirmed plan',
       'Private cab for all transfers & sightseeing',
       '1-hour sunset shikara ride on Dal Lake',
     ],
@@ -221,8 +223,8 @@ export const PACKAGES: TourPackage[] = [
     subtitle: 'Price on request • Srinagar, Tangmarg & Gulmarg',
     priceLabel: 'Price on request',
     category: 'Snow & Winter',
-    image: IMAGES.burzilPass,
-    imageAlt: 'Snow-covered mountain pass near Gulmarg',
+    image: IMAGES.gulmargSnow,
+    imageAlt: 'Snow-covered meadows and pine trees in Gulmarg, Kashmir',
     featured: true,
     itineraryHeading: '4-Day Itinerary',
     whatsappMessage:
@@ -252,7 +254,7 @@ export const PACKAGES: TourPackage[] = [
         day: 4,
         title: 'Srinagar Airport drop',
         description:
-          'Morning breakfast and private transfer to Srinagar Airport.',
+          'Morning check-out (meals as per confirmed plan) and private transfer to Srinagar Airport.',
       },
     ],
     includes: [
@@ -312,7 +314,7 @@ export const PACKAGES: TourPackage[] = [
         day: 5,
         title: 'Airport drop',
         description:
-          'Breakfast followed by private transfer to Srinagar Airport.',
+          'Check-out (meals as per confirmed plan) followed by private transfer to Srinagar Airport.',
       },
     ],
     includes: [
@@ -384,7 +386,7 @@ export const PACKAGES: TourPackage[] = [
         day: 7,
         title: 'Airport drop',
         description:
-          'Morning breakfast and private drop to Srinagar Airport.',
+          'Morning check-out (meals as per confirmed plan) and private drop to Srinagar Airport.',
       },
     ],
     includes: [
@@ -462,12 +464,12 @@ export const PACKAGES: TourPackage[] = [
         day: 8,
         title: 'Leh Airport drop',
         description:
-          'Morning breakfast and private transfer to Kushok Bakula Rimpochee Airport.',
+          'Morning check-out (meals as per confirmed plan) and private transfer to Kushok Bakula Rimpochee Airport.',
       },
     ],
     includes: [
       'Stay in Srinagar, Kargil, Leh, Nubra & Pangong',
-      'Breakfast & dinner as per confirmed plan',
+      'Meals as per confirmed plan',
       'Private SUV/cab for the entire overland route',
       'Shikara ride on Dal Lake',
     ],
@@ -516,8 +518,8 @@ export const DESTINATIONS: DestinationItem[] = [
     description:
       'Broad alpine meadows, quiet pine trails, and the Gulmarg Gondola climbing toward Apharwat peak.',
     highlights: ['Gondola Phase 1 & 2', 'Pine forest walks', 'Winter snow sports', 'Meadow views'],
-    image: IMAGES.burzilPass,
-    imageAlt: 'Alpine pass and snow peaks near Gulmarg',
+    image: IMAGES.gulmargSnow,
+    imageAlt: 'Snow-covered alpine meadows and pine forest in Gulmarg, Kashmir',
     relatedPackageSlug: 'gulmarg-snow-escape',
   },
   {
@@ -555,8 +557,8 @@ export const DESTINATIONS: DestinationItem[] = [
     description:
       'Terraced Persian-style gardens fed by mountain springs overlooking Dal Lake, including Nishat Bagh, Shalimar Bagh, and Chashme Shahi.',
     highlights: ['Nishat Bagh', 'Shalimar Bagh', 'Chashme Shahi', 'Chinar-shaded terraces'],
-    image: IMAGES.mountainLodge,
-    imageAlt: 'Heritage lodge and garden hills overlooking Kashmir valley',
+    image: IMAGES.mughalGardens,
+    imageAlt: 'Terraced Mughal Gardens with fountains and chinar trees in Srinagar, Kashmir',
     relatedPackageSlug: 'kashmir-grand-family-circuit',
   },
   {
@@ -601,7 +603,7 @@ export const SERVICES: ServiceItem[] = [
     details: [
       'Budget, deluxe, and boutique stay options',
       'Heating arrangements checked for winter trips',
-      'Meal plans tailored (breakfast only or breakfast & dinner)',
+      'Meals as per confirmed plan (tailored to your quote)',
     ],
   },
   {
@@ -623,7 +625,7 @@ export const SERVICES: ServiceItem[] = [
     details: [
       'Quiet houseboat evenings and sunset shikara rides',
       'Lower-fatigue hotel rotations for seniors and kids',
-      'Optional flower bed, candlelight dinner, or cake arrangements',
+      'Flower bed, candlelight dinner, or cake arrangements (on request, charged extra)',
     ],
   },
   {
