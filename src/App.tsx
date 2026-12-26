@@ -9,6 +9,7 @@ import KashmirSnowCanvas from './components/KashmirSnowCanvas';
 import MobileBottomBar from './components/MobileBottomBar';
 import Navbar from './components/Navbar';
 import ScrollToTop from './components/ScrollToTop';
+import TripAssistantWidget from './components/TripAssistantWidget';
 import AboutPage from './pages/AboutPage';
 import BookingTermsPage from './pages/BookingTermsPage';
 import ContactPage from './pages/ContactPage';
@@ -16,6 +17,7 @@ import DestinationsPage from './pages/DestinationsPage';
 import HomePage from './pages/HomePage';
 import PackageDetailPage from './pages/PackageDetailPage';
 import PackagesPage from './pages/PackagesPage';
+import PaymentsPage from './pages/PaymentsPage';
 import ServicesPage from './pages/ServicesPage';
 
 export default function App() {
@@ -33,6 +35,7 @@ export default function App() {
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/payments" element={<PaymentsPage />} />
             <Route path="/booking-terms" element={<BookingTermsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -40,6 +43,7 @@ export default function App() {
         <Footer />
       </div>
       <MobileBottomBar />
+      <TripAssistantWidget />
       <KashmirSnowCanvas />
     </BrowserRouter>
   );

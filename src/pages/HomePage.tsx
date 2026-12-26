@@ -1,19 +1,25 @@
-import { ArrowRight, Check, MapPin, Phone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, Check, ChevronDown, MapPin, Phone, QrCode } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import SafeImage from '../components/SafeImage';
+import SocialLinks from '../components/SocialLinks';
 import {
   BRAND,
   buildWhatsAppUrl,
   DESTINATIONS,
+  FAQ_ITEMS,
   IMAGES,
   PACKAGES,
   SERVICES,
 } from '../data/voyajesData';
 
 export default function HomePage() {
+  const navigate = useNavigate();
   const featuredPackages = PACKAGES.filter((pkg) => pkg.featured);
   const classicPackage = PACKAGES[0];
   const topDestinations = DESTINATIONS.slice(0, 4);
+  const [selectedSlug, setSelectedSlug] = useState(PACKAGES[0].slug);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <main className="flex-1">
@@ -61,6 +67,53 @@ export default function HomePage() {
             >
               WhatsApp
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Trip Finder Bar */}
+      <section className="bg-surface-container-low border-b border-outline-variant/50">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-5">
+          <div className="rounded-xl bg-white border border-outline-variant/70 p-4 md:p-5 shadow-xs flex flex-col md:flex-row md:items-end gap-4">
+            <div className="flex-1 flex flex-col gap-1.5">
+              <label htmlFor="quick-package" className="font-label text-label-sm text-navy">
+                Find Your Kashmir & Ladakh Trip
+              </label>
+              <select
+                id="quick-package"
+                value={selectedSlug}
+                onChange={(e) => setSelectedSlug(e.target.value)}
+                className="min-h-[46px] rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
+              >
+                {PACKAGES.map((pkg) => (
+                  <option key={pkg.slug} value={pkg.slug}>
+                    {pkg.shortTitle} ({pkg.duration})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate(`/packages/${selectedSlug}`)}
+                className="min-h-[46px] inline-flex items-center justify-center rounded-full bg-navy text-white px-6 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors cursor-pointer"
+              >
+                View Itinerary
+              </button>
+              <Link
+                to={`/contact?package=${selectedSlug}`}
+                className="min-h-[46px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-6 py-2.5 font-label text-label-md hover:bg-gold/90 transition-colors"
+              >
+                Get Custom Quote
+              </Link>
+              <Link
+                to="/payments"
+                className="min-h-[46px] inline-flex items-center justify-center gap-1.5 rounded-full border border-outline-variant bg-white text-navy px-5 py-2.5 font-label text-label-md hover:bg-soft-slate transition-colors"
+              >
+                <QrCode className="h-4 w-4" aria-hidden="true" />
+                <span>UPI QR</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -284,10 +337,16 @@ export default function HomePage() {
                 <h3 className="font-headline text-headline-md text-white">
                   Speak with the Burzul Voyajes Desk
                 </h3>
-                <p className="inline-flex items-start gap-2 font-body text-body-md text-white/85">
+                <a
+                  href={BRAND.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-start gap-2 font-body text-body-md text-white/85 hover:text-gold transition-colors"
+                >
                   <MapPin className="h-5 w-5 text-gold shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{BRAND.address}</span>
-                </p>
+                </a>
+                <SocialLinks variant="dark" className="pt-1" />
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
@@ -306,6 +365,49 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* FAQs Section */}
+      <section className="mx-auto max-w-4xl px-4 md:px-6 py-12 md:py-16">
+        <div className="flex flex-col gap-1.5 mb-8 text-center items-center">
+          <span className="rounded-full bg-soft-slate text-navy px-3 py-1 font-label text-label-sm">
+            Common Questions
+          </span>
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-navy">
+            Traveler FAQs
+          </h2>
+        </div>
+        <div className="flex flex-col gap-3">
+          {FAQ_ITEMS.map((faq, idx) => {
+            const expanded = openFaq === idx;
+            return (
+              <div
+                key={faq.question}
+                className="rounded-xl bg-white border border-outline-variant/70 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(expanded ? null : idx)}
+                  aria-expanded={expanded}
+                  className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-title text-title-md text-navy hover:bg-surface-container-low transition-colors cursor-pointer"
+                >
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    className={`h-5 w-5 shrink-0 text-navy transition-transform ${
+                      expanded ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {expanded && (
+                  <div className="px-5 pb-4 font-body text-body-md text-on-surface-variant border-t border-outline-variant/30 pt-3">
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
     </main>

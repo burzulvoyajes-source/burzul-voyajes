@@ -14,6 +14,13 @@ export const BRAND = {
   email: 'burzulvoyajes@gmail.com',
   emailHref: 'mailto:burzulvoyajes@gmail.com',
   whatsappBase: 'https://wa.me/919906166386',
+  instagramUrl: 'https://www.instagram.com/burzulvoyajes?gwpx=dGw0cHU0bjZzY2Qw',
+  instagramHandle: '@burzulvoyajes',
+  facebookUrl: 'https://www.facebook.com/share/1A7W6TdnAJ/',
+  googleMapsUrl: 'https://maps.app.goo.gl/q8qntDeR7ayUr8qS9',
+  googleMapsEmbedUrl:
+    'https://maps.google.com/maps?q=Saidpora+Eidgah,+Srinagar+190011,+Jammu+and+Kashmir&t=&z=15&ie=UTF8&iwloc=&output=embed',
+  paymentQrImage: '/assets/aistudio/image_1fc4361f.png',
   proprietor: 'Husafa Ibni Bilal',
   footerCredit: 'Burzul Voyajes — Srinagar, Kashmir • Proprietor: Husafa Ibni Bilal',
 } as const;
@@ -25,6 +32,7 @@ export const NAV_LINKS = [
   { label: 'Services', to: '/services' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
+  { label: 'Payments', to: '/payments' },
   { label: 'Booking Terms', to: '/booking-terms' },
 ] as const;
 
@@ -697,3 +705,42 @@ export const BOOKING_TERMS: BookingTermSection[] = [
     ],
   },
 ];
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: 'How do I confirm a booking with Burzul Voyajes?',
+    answer:
+      'Share your travel dates and number of guests via the Contact form or WhatsApp. Once you approve the written quote, pay the agreed advance deposit via our UPI QR code on the Payments page and send the screenshot on WhatsApp to receive your confirmation voucher.',
+  },
+  {
+    question: 'Are Gulmarg Gondola tickets included in packages?',
+    answer:
+      'No—Gondola tickets must be booked directly online on the official portal in advance because peak-season slots sell out quickly. Our Srinagar desk guides you on the best day and timing slot.',
+  },
+  {
+    question: 'Why are local union cabs needed in Pahalgam, Sonamarg, or Tangmarg?',
+    answer:
+      'By local union regulations, outside tourist vehicles cannot operate certain inner sightseeing loops (like Betaab/Aru Valley in Pahalgam) or winter snow stretches from Tangmarg to Gulmarg. We explain these exact local charges upfront so there are no surprises.',
+  },
+  {
+    question: 'Can I customize a package with a Dal Lake houseboat night?',
+    answer:
+      'Yes. Every Burzul Voyajes itinerary can be adjusted—whether you want 1 or 2 nights on a Dal Lake or Nigeen Lake houseboat, boutique hotels, fewer hotel changes for seniors, or extra time in Pahalgam and Doodhpathri.',
+  },
+  {
+    question: 'What is the best time to visit Kashmir and Ladakh?',
+    answer:
+      'For snow in Gulmarg, plan December to March. For blooming gardens and green meadows, April to June is ideal. September to November brings golden Chinar autumn leaves. Ladakh overland via Zoji La typically operates May to September.',
+  },
+  {
+    question: 'How do I get to your office in Srinagar?',
+    answer:
+      'Our desk is at Near Public Park Saidpora Eidgah, Srinagar - 190011 (about 25 minutes from Dal Lake). Open our Google Maps pin from the Contact page or call +91-9906166386 before visiting.',
+  },
+];
+

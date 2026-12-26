@@ -1,7 +1,8 @@
-import { CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Mail, MapPin, Phone, QrCode } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import SafeImage from '../components/SafeImage';
+import SocialLinks from '../components/SocialLinks';
 import { BRAND, buildWhatsAppUrl, IMAGES, PACKAGES } from '../data/voyajesData';
 
 interface SavedEnquiry {
@@ -33,6 +34,7 @@ export default function ContactPage() {
   const [guests, setGuests] = useState('2');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<SavedEnquiry | null>(null);
   const [savedEnquiries, setSavedEnquiries] = useState<SavedEnquiry[]>([]);
 
@@ -54,13 +56,14 @@ export default function ContactPage() {
     }
   }, [initialPkg]);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || !phone.trim()) {
       setError('Please enter your name and phone or WhatsApp number.');
       return;
     }
     setError('');
+    setSubmitting(true);
 
     const entry: SavedEnquiry = {
       id: `${Date.now()}`,
@@ -77,6 +80,29 @@ export default function ContactPage() {
         year: 'numeric',
       }),
     };
+
+    try {
+      const formBody = new URLSearchParams({
+        'form-name': 'trip-enquiry',
+        name: entry.name,
+        phone: entry.phone,
+        email: entry.email,
+        package: entry.packageTitle,
+        travelDate: entry.travelDate,
+        guests: entry.guests,
+        message: entry.message,
+      }).toString();
+
+      await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody,
+      });
+    } catch {
+      // Keep local save + WhatsApp fallback active even if offline
+    } finally {
+      setSubmitting(false);
+    }
 
     const updated = [entry, ...savedEnquiries].slice(0, 5);
     setSavedEnquiries(updated);
@@ -187,6 +213,32 @@ export default function ContactPage() {
                 WhatsApp
               </a>
             </div>
+            <div className="pt-2 border-t border-outline-variant/40">
+              <p className="font-label text-label-sm text-navy mb-2">Connect With Us</p>
+              <SocialLinks variant="light" />
+            </div>
+          </div>
+
+          {/* Payment QR Quick Card */}
+          <div className="rounded-xl bg-white border border-outline-variant/70 p-5 flex items-center gap-4">
+            <img
+              src={BRAND.paymentQrImage}
+              alt="Burzul Voyajes UPI QR preview"
+              className="h-20 w-20 object-contain rounded-lg border border-outline-variant/50 shrink-0"
+            />
+            <div className="flex flex-col gap-1.5">
+              <h3 className="font-title text-title-md text-navy">Pay Booking Advance</h3>
+              <p className="font-body text-body-sm text-on-surface-variant">
+                Scan our official UPI QR after confirming your quote.
+              </p>
+              <Link
+                to="/payments"
+                className="inline-flex items-center gap-1.5 font-label text-label-sm text-navy hover:text-royal-blue"
+              >
+                <QrCode className="h-4 w-4" aria-hidden="true" />
+                <span>Open UPI Payment QR</span>
+              </Link>
+            </div>
           </div>
 
           <div className="rounded-xl bg-surface-container-low border border-outline-variant/60 p-5 flex flex-col gap-1.5">
@@ -213,31 +265,51 @@ export default function ContactPage() {
                   <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-label text-label-md text-navy">
-                      Enquiry saved for {submitted.name}
+                      Enquiry submitted for {submitted.name}
                     </p>
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      Tap below to send these exact details to our Srinagar desk on WhatsApp.
+                      Sent to our Srinagar desk. You can also message us directly on WhatsApp or
+                      view our UPI QR after confirming your quote.
                     </p>
                   </div>
                 </div>
-                <a
-                  href={buildWhatsAppUrl(buildSubmittedWhatsAppText(submitted))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md self-start hover:bg-gold/90 transition-colors"
-                >
-                  Send on WhatsApp
-                </a>
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href={buildWhatsAppUrl(buildSubmittedWhatsAppText(submitted))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-5 py-2.5 font-label text-label-md hover:bg-gold/90 transition-colors"
+                  >
+                    Send on WhatsApp
+                  </a>
+                  <Link
+                    to="/payments"
+                    className="min-h-[44px] inline-flex items-center justify-center rounded-full border border-outline-variant bg-white text-navy px-5 py-2.5 font-label text-label-md hover:bg-soft-slate transition-colors"
+                  >
+                    UPI Payment QR
+                  </Link>
+                </div>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate>
+            <form
+              name="trip-enquiry"
+              method="POST"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
+              onSubmit={handleSubmit}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+              noValidate
+            >
+              <input type="hidden" name="form-name" value="trip-enquiry" />
+              <input type="hidden" name="bot-field" />
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="contact-name" className="font-label text-label-md text-navy">
                   Full Name *
                 </label>
                 <input
                   id="contact-name"
+                  name="name"
                   type="text"
                   required
                   value={name}
@@ -253,6 +325,7 @@ export default function ContactPage() {
                 </label>
                 <input
                   id="contact-phone"
+                  name="phone"
                   type="tel"
                   required
                   value={phone}
@@ -268,6 +341,7 @@ export default function ContactPage() {
                 </label>
                 <input
                   id="contact-email"
+                  name="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -282,6 +356,7 @@ export default function ContactPage() {
                 </label>
                 <select
                   id="contact-package"
+                  name="package"
                   value={selectedPackage}
                   onChange={(e) => setSelectedPackage(e.target.value)}
                   className="rounded-lg border border-outline-variant bg-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-navy focus:outline-none"
@@ -303,6 +378,7 @@ export default function ContactPage() {
                 </label>
                 <input
                   id="contact-date"
+                  name="travelDate"
                   type="date"
                   value={travelDate}
                   onChange={(e) => setTravelDate(e.target.value)}
@@ -316,6 +392,7 @@ export default function ContactPage() {
                 </label>
                 <input
                   id="contact-guests"
+                  name="guests"
                   type="number"
                   min="1"
                   max="40"
@@ -331,6 +408,7 @@ export default function ContactPage() {
                 </label>
                 <textarea
                   id="contact-message"
+                  name="message"
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -345,13 +423,17 @@ export default function ContactPage() {
                 </p>
               )}
 
-              <div className="sm:col-span-2 pt-1">
+              <div className="sm:col-span-2 pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-8 py-3.5 font-label text-label-lg hover:bg-gold/90 transition-colors cursor-pointer"
+                  disabled={submitting}
+                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center rounded-full bg-gold text-navy px-8 py-3.5 font-label text-label-lg hover:bg-gold/90 disabled:opacity-70 transition-colors cursor-pointer"
                 >
-                  Save Enquiry
+                  {submitting ? 'Sending...' : 'Send Enquiry'}
                 </button>
+                <span className="font-body text-body-sm text-on-surface-variant">
+                  Sent directly to our Srinagar desk & ready for WhatsApp.
+                </span>
               </div>
             </form>
           </div>
@@ -381,6 +463,37 @@ export default function ContactPage() {
               </div>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Google Maps Section */}
+      <section className="px-4 md:px-6 pb-12 md:pb-16">
+        <div className="mx-auto max-w-6xl rounded-xl bg-white border border-outline-variant/70 overflow-hidden shadow-xs">
+          <div className="p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline-variant/50">
+            <div>
+              <h2 className="font-headline text-headline-md text-navy">Find Our Srinagar Office</h2>
+              <p className="font-body text-body-md text-on-surface-variant">{BRAND.address}</p>
+            </div>
+            <a
+              href={BRAND.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-navy text-white px-5 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors shrink-0"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span>Open in Google Maps</span>
+            </a>
+          </div>
+          <div className="aspect-[16/9] sm:aspect-[21/9] w-full bg-surface-container-low">
+            <iframe
+              title="Burzul Voyajes Srinagar Office Location"
+              src={BRAND.googleMapsEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-full border-0"
+              allowFullScreen
+            />
+          </div>
         </div>
       </section>
     </main>

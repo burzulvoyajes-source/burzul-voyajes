@@ -56,7 +56,13 @@ export default function BookingTermsPage() {
               Reach our Srinagar desk at {BRAND.phonePrimary} or {BRAND.email}.
             </p>
           </div>
-          <div className="flex gap-3 shrink-0">
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link
+              to="/payments"
+              className="min-h-[44px] inline-flex items-center justify-center rounded-full border border-outline-variant bg-white text-navy px-5 py-2.5 font-label text-label-md hover:bg-soft-slate transition-colors"
+            >
+              UPI Payment QR
+            </Link>
             <Link
               to="/contact"
               className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-navy text-white px-5 py-2.5 font-label text-label-md hover:bg-royal-blue transition-colors"

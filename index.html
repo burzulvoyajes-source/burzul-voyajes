@@ -27,6 +27,21 @@
     />
   </head>
   <body class="bg-surface text-on-surface font-body antialiased">
+    <!-- Hidden static form for Netlify Forms detection on React SPA -->
+    <form
+      name="trip-enquiry"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="text" name="name" />
+      <input type="tel" name="phone" />
+      <input type="email" name="email" />
+      <input type="text" name="package" />
+      <input type="text" name="travelDate" />
+      <input type="text" name="guests" />
+      <textarea name="message"></textarea>
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

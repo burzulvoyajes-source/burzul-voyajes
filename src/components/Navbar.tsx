@@ -63,7 +63,7 @@ export default function Navbar() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  className={`rounded-full px-3.5 py-2 font-label text-label-md transition-colors whitespace-nowrap ${
+                  className={`rounded-full px-2.5 xl:px-3.5 py-2 font-label text-label-md transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-soft-slate text-navy'
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-navy'

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { BRAND, NAV_LINKS } from '../data/voyajesData';
+import SocialLinks from './SocialLinks';
 
 export default function Footer() {
   return (
@@ -22,6 +23,7 @@ export default function Footer() {
             {BRAND.name} — {BRAND.tagline}. Thoughtfully planned Kashmir and Ladakh journeys from
             our local desk in Srinagar.
           </p>
+          <SocialLinks variant="dark" />
         </div>
 
         <div className="md:col-span-4 flex flex-col gap-2">

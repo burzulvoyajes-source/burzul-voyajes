@@ -48,10 +48,16 @@ export default function PackageDetailPage() {
               href={buildWhatsAppUrl(pkg.whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto sm:min-w-[180px] min-h-[48px] inline-flex items-center justify-center rounded-full bg-white text-navy px-6 py-3.5 font-label text-label-lg hover:bg-soft-slate transition-colors"
+              className="w-full sm:w-auto sm:min-w-[160px] min-h-[48px] inline-flex items-center justify-center rounded-full bg-white text-navy px-6 py-3.5 font-label text-label-lg hover:bg-soft-slate transition-colors"
             >
               WhatsApp
             </a>
+            <Link
+              to="/payments"
+              className="w-full sm:w-auto sm:min-w-[160px] min-h-[48px] inline-flex items-center justify-center rounded-full border border-white/60 text-white px-6 py-3.5 font-label text-label-lg hover:bg-white/10 transition-colors"
+            >
+              Pay Advance QR
+            </Link>
           </div>
         </div>
       </section>

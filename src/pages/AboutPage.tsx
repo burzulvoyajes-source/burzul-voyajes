@@ -1,6 +1,7 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SafeImage from '../components/SafeImage';
+import SocialLinks from '../components/SocialLinks';
 import { BRAND, buildWhatsAppUrl, IMAGES } from '../data/voyajesData';
 
 const PILLARS = [
@@ -114,10 +115,16 @@ export default function AboutPage() {
               <p className="font-body text-body-md text-on-surface-variant">
                 Proprietor: {BRAND.proprietor}
               </p>
-              <p className="inline-flex items-start gap-2 font-body text-body-sm text-on-surface-variant">
+              <a
+                href={BRAND.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-start gap-2 font-body text-body-sm text-navy hover:text-royal-blue"
+              >
                 <MapPin className="h-4 w-4 text-navy shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{BRAND.address}</span>
-              </p>
+              </a>
+              <SocialLinks variant="light" className="pt-1" />
             </div>
             <div className="flex flex-col gap-2 font-body text-body-sm text-navy">
               <a href={BRAND.phonePrimaryHref} className="inline-flex items-center gap-2 tabular-nums hover:text-royal-blue">
