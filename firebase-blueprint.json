@@ -172,7 +172,7 @@
     },
     "Enquiry": {
       "title": "Enquiry",
-      "description": "Customer trip enquiry submitted from public forms; write-only for guests and read/manage-only for admins.",
+      "description": "Customer trip enquiry and CRM lead record; write-only for public website forms and full read/manage CRM access only for verified Burzul Voyajes admins.",
       "type": "object",
       "properties": {
         "name": {
@@ -222,18 +222,47 @@
         },
         "source": {
           "type": "string",
-          "enum": ["hero-form", "contact-form"],
-          "description": "Origin form identifier."
+          "enum": ["hero-form", "contact-form", "phone", "whatsapp", "walk-in", "referral", "instagram"],
+          "description": "Origin channel or form identifier."
         },
         "status": {
           "type": "string",
-          "enum": ["new", "contacted", "booked", "closed"],
-          "description": "Admin follow-up status."
+          "enum": ["new", "contacted", "quote_sent", "follow_up", "booked", "lost", "closed"],
+          "description": "CRM pipeline stage."
+        },
+        "followUpDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional YYYY-MM-DD follow-up reminder date."
+        },
+        "quotedAmount": {
+          "type": "number",
+          "description": "Optional total quoted trip value in INR."
+        },
+        "advancePaid": {
+          "type": "number",
+          "description": "Optional advance payment received in INR."
+        },
+        "staffNotes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Optional internal Burzul Voyajes follow-up notes."
         },
         "createdAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Server timestamp of enquiry submission."
+          "description": "Server timestamp of lead creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp of last CRM update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Optional UID of admin who last updated the CRM lead."
         }
       },
       "required": [

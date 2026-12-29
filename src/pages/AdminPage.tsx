@@ -7,19 +7,15 @@ import {
   Inbox,
   LogIn,
   LogOut,
-  MessageCircle,
-  Phone,
   RefreshCw,
   Save,
   ShieldAlert,
   Snowflake,
-  Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   collection,
-  deleteDoc,
   doc,
   getDocs,
   limit,
@@ -27,9 +23,9 @@ import {
   query,
   serverTimestamp,
   setDoc,
-  updateDoc,
   writeBatch,
 } from 'firebase/firestore';
+import CrmPanel, { CrmLead, CrmSource, CrmStatus } from '../components/CrmPanel';
 import PageMeta from '../components/PageMeta';
 import {
   DEFAULT_PACKAGE_RATES,
@@ -49,23 +45,26 @@ import {
 } from '../lib/firebase';
 
 type AdminTab = 'rates' | 'calculator' | 'enquiries';
-type EnquiryStatus = 'new' | 'contacted' | 'booked' | 'closed';
 
-interface EnquiryRecord {
-  id: string;
-  name: string;
-  phone: string;
-  email: string;
-  destination: string;
-  hotelCategory: string;
-  vehicle: string;
-  travelDate: string;
-  guests: string;
-  message: string;
-  source: string;
-  status: EnquiryStatus;
-  createdAtLabel: string;
-}
+const VALID_CRM_STATUSES: readonly CrmStatus[] = [
+  'new',
+  'contacted',
+  'quote_sent',
+  'follow_up',
+  'booked',
+  'lost',
+  'closed',
+];
+
+const VALID_CRM_SOURCES: readonly CrmSource[] = [
+  'hero-form',
+  'contact-form',
+  'phone',
+  'whatsapp',
+  'walk-in',
+  'referral',
+  'instagram',
+];
 
 interface CostingSheetState {
   slug: string;
@@ -161,10 +160,9 @@ export default function AdminPage() {
   });
   const [copiedQuote, setCopiedQuote] = useState(false);
 
-  // Enquiries Inbox state
-  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
+  // CRM Leads state
+  const [enquiries, setEnquiries] = useState<CrmLead[]>([]);
   const [enquiriesLoaded, setEnquiriesLoaded] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Sync local drafts once after initial Firestore fetch completes
   useEffect(() => {
@@ -223,9 +221,9 @@ export default function AdminPage() {
     setBusyKey('load-enquiries');
     const path = 'enquiries';
     try {
-      const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(50));
+      const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
       const snap = await getDocs(q);
-      const list: EnquiryRecord[] = snap.docs.map((docSnap) => {
+      const list: CrmLead[] = snap.docs.map((docSnap) => {
         const d = docSnap.data();
         let dateStr = '';
         if (d.createdAt && typeof d.createdAt.toDate === 'function') {
@@ -236,6 +234,14 @@ export default function AdminPage() {
             minute: '2-digit',
           });
         }
+        const rawSource = String(d.source ?? '');
+        const source: CrmSource = VALID_CRM_SOURCES.includes(rawSource as CrmSource)
+          ? (rawSource as CrmSource)
+          : 'hero-form';
+        const rawStatus = String(d.status ?? '');
+        const status: CrmStatus = VALID_CRM_STATUSES.includes(rawStatus as CrmStatus)
+          ? (rawStatus as CrmStatus)
+          : 'new';
         return {
           id: docSnap.id,
           name: String(d.name ?? ''),
@@ -247,11 +253,12 @@ export default function AdminPage() {
           travelDate: String(d.travelDate ?? ''),
           guests: String(d.guests ?? ''),
           message: String(d.message ?? ''),
-          source: String(d.source ?? ''),
-          status:
-            d.status === 'contacted' || d.status === 'booked' || d.status === 'closed'
-              ? d.status
-              : 'new',
+          source,
+          status,
+          followUpDate: String(d.followUpDate ?? ''),
+          quotedAmount: Number.isFinite(Number(d.quotedAmount)) ? Math.max(0, Number(d.quotedAmount)) : 0,
+          advancePaid: Number.isFinite(Number(d.advancePaid)) ? Math.max(0, Number(d.advancePaid)) : 0,
+          staffNotes: String(d.staffNotes ?? ''),
           createdAtLabel: dateStr,
         };
       });
@@ -598,37 +605,6 @@ export default function AdminPage() {
     }
   };
 
-  const handleUpdateEnquiryStatus = async (id: string, status: EnquiryStatus) => {
-    const path = `enquiries/${id}`;
-    try {
-      await updateDoc(doc(db, 'enquiries', id), { status });
-      setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
-      showNotice('ok', `Status updated to ${status}.`);
-    } catch (error) {
-      try {
-        handleFirestoreError(error, OperationType.UPDATE, path);
-      } catch {
-        showNotice('err', 'Could not update enquiry status.');
-      }
-    }
-  };
-
-  const handleDeleteEnquiry = async (id: string) => {
-    const path = `enquiries/${id}`;
-    try {
-      await deleteDoc(doc(db, 'enquiries', id));
-      setEnquiries((prev) => prev.filter((e) => e.id !== id));
-      setConfirmDeleteId(null);
-      showNotice('ok', 'Enquiry deleted.');
-    } catch (error) {
-      try {
-        handleFirestoreError(error, OperationType.DELETE, path);
-      } catch {
-        showNotice('err', 'Could not delete enquiry.');
-      }
-    }
-  };
-
   const handleSignIn = async () => {
     try {
       await signInWithGoogle();
@@ -640,8 +616,8 @@ export default function AdminPage() {
   return (
     <main className="flex-1 bg-surface-container-low py-8 md:py-12 px-4 sm:px-6">
       <PageMeta
-        title="Admin Rate Manager — Burzul Voyajes"
-        description="Private Burzul Voyajes admin dashboard for managing live Kashmir seasonal package prices, costing sheets, and enquiries."
+        title="Burzul Voyajes"
+        description="Private Burzul Voyajes dashboard for managing live Kashmir seasonal package prices, costing sheets, and leads."
       />
 
       <div className="mx-auto max-w-5xl flex flex-col gap-6">
@@ -653,10 +629,10 @@ export default function AdminPage() {
             </div>
             <div>
               <h1 className="font-headline text-headline-md text-white leading-tight">
-                Admin Rate Manager
+                {BRAND.name}
               </h1>
               <p className="font-body text-body-sm text-white/80">
-                Change seasonal Kashmir prices live & calculate exact package costing
+                Daily rates, costing calculator & CRM
               </p>
             </div>
           </div>
@@ -777,7 +753,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Inbox className="h-4 w-4" aria-hidden="true" />
-                <span>Enquiries Inbox</span>
+                <span>CRM</span>
               </button>
             </div>
 
@@ -1270,136 +1246,16 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* TAB 3: ENQUIRIES INBOX */}
-            {tab === 'enquiries' && (
-              <section className="rounded-2xl bg-white border border-outline-variant/70 p-5 sm:p-6 flex flex-col gap-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="font-title text-title-lg text-navy">Saved Enquiries Inbox</h2>
-                    <p className="font-body text-body-sm text-on-surface-variant">
-                      Backup copy of website enquiries (guests still go straight to WhatsApp).
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void loadEnquiries()}
-                    disabled={busyKey === 'load-enquiries'}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-soft-slate text-navy px-4 py-2 font-label text-label-sm hover:bg-surface-container-high transition-colors cursor-pointer"
-                  >
-                    <RefreshCw
-                      className={`h-4 w-4 ${busyKey === 'load-enquiries' ? 'animate-spin' : ''}`}
-                      aria-hidden="true"
-                    />
-                    <span>Refresh</span>
-                  </button>
-                </div>
-
-                {enquiries.length === 0 ? (
-                  <p className="font-body text-body-md text-on-surface-variant py-8 text-center">
-                    No enquiries saved yet. New submissions from the Home or Contact form will
-                    appear here automatically.
-                  </p>
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    {enquiries.map((item) => {
-                      const digits = item.phone.replace(/\D/g, '');
-                      const waLink = digits
-                        ? `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`
-                        : '';
-                      return (
-                        <article
-                          key={item.id}
-                          className="rounded-xl bg-surface-container-low border border-outline-variant/60 p-4 flex flex-col gap-2"
-                        >
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div>
-                              <h3 className="font-title text-title-md text-navy">{item.name}</h3>
-                              <p className="font-body text-body-sm text-on-surface-variant">
-                                {item.destination} • {item.guests} guest
-                                {item.guests === '1' ? '' : 's'}
-                                {item.travelDate ? ` • ${item.travelDate}` : ''}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-body text-body-sm text-on-surface-variant">
-                                {item.createdAtLabel}
-                              </span>
-                              <select
-                                aria-label="Enquiry status"
-                                value={item.status}
-                                onChange={(e) =>
-                                  void handleUpdateEnquiryStatus(
-                                    item.id,
-                                    e.target.value as EnquiryStatus,
-                                  )
-                                }
-                                className="rounded-full border border-outline-variant bg-white px-3 py-1 font-label text-label-sm text-navy"
-                              >
-                                <option value="new">new</option>
-                                <option value="contacted">contacted</option>
-                                <option value="booked">booked</option>
-                                <option value="closed">closed</option>
-                              </select>
-                            </div>
-                          </div>
-
-                          <p className="font-body text-body-sm text-on-surface">
-                            <strong>Stay:</strong> {item.hotelCategory || '—'} &nbsp;|&nbsp;{' '}
-                            <strong>Vehicle:</strong> {item.vehicle || '—'}
-                            {item.email ? ` | ${item.email}` : ''}
-                          </p>
-                          {item.message && (
-                            <p className="font-body text-body-sm text-on-surface-variant">
-                              {item.message}
-                            </p>
-                          )}
-
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            {item.phone && (
-                              <a
-                                href={`tel:${item.phone}`}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-navy text-white px-4 py-1.5 font-label text-label-sm hover:bg-royal-blue transition-colors"
-                              >
-                                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>{item.phone}</span>
-                              </a>
-                            )}
-                            {waLink && (
-                              <a
-                                href={waLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-full bg-gold text-navy px-4 py-1.5 font-label text-label-sm hover:bg-gold/90 transition-colors"
-                              >
-                                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Reply on WhatsApp</span>
-                              </a>
-                            )}
-                            {confirmDeleteId === item.id ? (
-                              <button
-                                type="button"
-                                onClick={() => void handleDeleteEnquiry(item.id)}
-                                className="ml-auto inline-flex items-center gap-1 rounded-full bg-error text-white px-3 py-1.5 font-label text-label-sm cursor-pointer"
-                              >
-                                Confirm Delete
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(item.id)}
-                                aria-label="Delete enquiry"
-                                className="ml-auto inline-flex items-center gap-1 rounded-full bg-white border border-outline-variant text-on-surface-variant hover:text-error px-3 py-1.5 font-label text-label-sm cursor-pointer"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                            )}
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
+            {/* TAB 3: BURZUL VOYAJES CRM */}
+            {tab === 'enquiries' && user && (
+              <CrmPanel
+                leads={enquiries}
+                setLeads={setEnquiries}
+                loading={busyKey === 'load-enquiries'}
+                onRefresh={loadEnquiries}
+                adminUid={user.uid}
+                showNotice={showNotice}
+              />
             )}
           </>
         )}

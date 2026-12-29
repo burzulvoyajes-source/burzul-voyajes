@@ -154,7 +154,7 @@ service cloud.firestore {
       data.updatedBy == request.auth.uid;
     }
 
-    function isValidEnquiry(data) {
+    function isValidPublicEnquiry(data) {
       return data.keys().hasAll([
         'name',
         'phone',
@@ -193,8 +193,79 @@ service cloud.firestore {
       data.guests is string && data.guests.size() >= 1 && data.guests.size() <= 20 &&
       data.message is string && data.message.size() <= 600 &&
       data.source is string && data.source in ['hero-form', 'contact-form'] &&
-      data.status is string && data.status in ['new', 'contacted', 'booked', 'closed'] &&
+      data.status is string && data.status == 'new' &&
       data.createdAt is timestamp;
+    }
+
+    function isValidAdminCrmLead(data) {
+      return data.keys().hasAll([
+        'name',
+        'phone',
+        'email',
+        'destination',
+        'hotelCategory',
+        'vehicle',
+        'travelDate',
+        'guests',
+        'message',
+        'source',
+        'status',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name',
+        'phone',
+        'email',
+        'destination',
+        'hotelCategory',
+        'vehicle',
+        'travelDate',
+        'guests',
+        'message',
+        'source',
+        'status',
+        'followUpDate',
+        'quotedAmount',
+        'advancePaid',
+        'staffNotes',
+        'createdAt',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+      data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30 &&
+      data.email is string && data.email.size() <= 120 &&
+      data.destination is string && data.destination.size() >= 1 && data.destination.size() <= 120 &&
+      data.hotelCategory is string && data.hotelCategory.size() <= 80 &&
+      data.vehicle is string && data.vehicle.size() <= 80 &&
+      data.travelDate is string && data.travelDate.size() <= 30 &&
+      data.guests is string && data.guests.size() >= 1 && data.guests.size() <= 20 &&
+      data.message is string && data.message.size() <= 600 &&
+      data.source is string && data.source in [
+        'hero-form',
+        'contact-form',
+        'phone',
+        'whatsapp',
+        'walk-in',
+        'referral',
+        'instagram'
+      ] &&
+      data.status is string && data.status in [
+        'new',
+        'contacted',
+        'quote_sent',
+        'follow_up',
+        'booked',
+        'lost',
+        'closed'
+      ] &&
+      (!('followUpDate' in data) || (data.followUpDate is string && data.followUpDate.size() <= 20)) &&
+      (!('quotedAmount' in data) || (data.quotedAmount is number && data.quotedAmount >= 0 && data.quotedAmount <= 10000000)) &&
+      (!('advancePaid' in data) || (data.advancePaid is number && data.advancePaid >= 0 && data.advancePaid <= 10000000)) &&
+      (!('staffNotes' in data) || (data.staffNotes is string && data.staffNotes.size() <= 1500)) &&
+      data.createdAt is timestamp &&
+      (!('updatedAt' in data) || data.updatedAt is timestamp) &&
+      (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid));
     }
 
     function isValidAdminMember(data) {
@@ -290,21 +361,45 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(presetId) && isAdmin();
     }
 
-    // Customer Enquiries (Public Write-Only, Admin Read/Update/Delete)
+    // Customer Enquiries & CRM Leads (Public Write-Only Form Create, Admin Full CRM Access)
     match /enquiries/{enquiryId} {
       allow get: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
       allow list: if isVerifiedUser() && resource.data.status is string && isAdmin();
       allow create: if isValidId(enquiryId) &&
-        isValidEnquiry(incoming()) &&
-        incoming().status == 'new' &&
-        incoming().createdAt == request.time;
+        incoming().createdAt == request.time && (
+          isValidPublicEnquiry(incoming()) || (
+            isVerifiedUser() &&
+            isValidAdminCrmLead(incoming()) &&
+            incoming().updatedAt == request.time &&
+            incoming().updatedBy == request.auth.uid &&
+            isAdmin()
+          )
+        );
       allow update: if isVerifiedUser() &&
         isValidId(enquiryId) &&
-        isValidEnquiry(incoming()) &&
+        isValidAdminCrmLead(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
         incoming().createdAt == existing().createdAt &&
-        incoming().name == existing().name &&
-        incoming().phone == existing().phone &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        incoming().source == existing().source &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'phone',
+          'email',
+          'destination',
+          'hotelCategory',
+          'vehicle',
+          'travelDate',
+          'guests',
+          'message',
+          'status',
+          'followUpDate',
+          'quotedAmount',
+          'advancePaid',
+          'staffNotes',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
         isAdmin();
       allow delete: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
     }
