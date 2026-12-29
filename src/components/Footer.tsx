@@ -4,7 +4,7 @@ import SocialLinks from './SocialLinks';
 
 export default function Footer() {
   return (
-    <footer className="bg-navy text-white border-t-4 border-gold px-4 md:px-6 pt-10 pb-24 md:pb-12">
+    <footer className="bg-navy text-white border-t-4 border-gold px-4 md:px-6 pt-10 pb-36 md:pb-12">
       <div className="mx-auto max-w-6xl flex flex-col gap-6 md:grid md:grid-cols-12 md:gap-8">
         <div className="md:col-span-4 flex flex-col gap-4">
           <Link to="/" className="flex items-center gap-3 self-start">
@@ -64,11 +64,11 @@ export default function Footer() {
           </a>
         </div>
 
-        <div className="md:col-span-12 md:pt-4 md:border-t md:border-white/15 flex flex-wrap items-center justify-between gap-2">
+        <div className="md:col-span-12 pt-4 border-t border-white/15 flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 pr-16 md:pr-0">
           <p className="font-body text-body-sm text-white/75">{BRAND.footerCredit}</p>
           <Link
             to="/admin"
-            className="font-body text-body-sm text-white/60 hover:text-gold transition-colors"
+            className="font-body text-body-sm text-white/85 underline underline-offset-4 hover:text-gold transition-colors"
           >
             Admin Rate Manager
           </Link>
