@@ -5,12 +5,8 @@ import {
   User,
 } from 'firebase/auth';
 import {
-  collection,
   doc,
   getDoc,
-  getDocs,
-  limit,
-  query,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
@@ -174,6 +170,7 @@ interface PricingContextValue {
   ratesMap: Record<string, LivePackageRate>;
   settings: PricingSettings;
   pricingLoaded: boolean;
+  pricingError: string | null;
   refreshPricing: () => Promise<void>;
   getPackageBySlug: (slug: string) => TourPackage | undefined;
   authReady: boolean;
@@ -195,21 +192,24 @@ export function PricingProvider({ children }: { children: React.ReactNode }) {
   });
   const [settings, setSettings] = useState<PricingSettings>(DEFAULT_PRICING_SETTINGS);
   const [pricingLoaded, setPricingLoaded] = useState(false);
+  const [pricingError, setPricingError] = useState<string | null>(null);
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
   const refreshPricing = useCallback(async () => {
+    setPricingError(null);
     try {
-      const [ratesSnap, settingsSnap] = await Promise.all([
-        getDocs(query(collection(db, 'packageRates'), limit(25))),
-        getDoc(doc(db, 'pricingSettings', 'current')),
+      const [rateSnaps, settingsResult] = await Promise.all([
+        Promise.all(PACKAGES.map((pkg) => getDoc(doc(db, 'packageRates', pkg.slug)))),
+        getDoc(doc(db, 'pricingSettings', 'current')).catch(() => null),
       ]);
 
       setRatesMap((prev) => {
         const next: Record<string, LivePackageRate> = { ...prev };
-        ratesSnap.forEach((docSnap) => {
+        for (const docSnap of rateSnaps) {
+          if (!docSnap.exists()) continue;
           const d = docSnap.data();
           if (
             typeof d.slug === 'string' &&
@@ -231,12 +231,12 @@ export function PricingProvider({ children }: { children: React.ReactNode }) {
               updatedBy: typeof d.updatedBy === 'string' ? d.updatedBy : undefined,
             };
           }
-        });
+        }
         return next;
       });
 
-      if (settingsSnap.exists()) {
-        const s = settingsSnap.data();
+      if (settingsResult && settingsResult.exists()) {
+        const s = settingsResult.data();
         setSettings({
           activeSeason:
             s.activeSeason === 'Peak Season' || s.activeSeason === 'Snow Season'
@@ -251,6 +251,8 @@ export function PricingProvider({ children }: { children: React.ReactNode }) {
         });
       }
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setPricingError(message);
       console.warn('Using default package rates (could not fetch live Firestore rates):', error);
     } finally {
       setPricingLoaded(true);
@@ -327,6 +329,7 @@ export function PricingProvider({ children }: { children: React.ReactNode }) {
       ratesMap,
       settings,
       pricingLoaded,
+      pricingError,
       refreshPricing,
       getPackageBySlug,
       authReady,
@@ -340,6 +343,7 @@ export function PricingProvider({ children }: { children: React.ReactNode }) {
       ratesMap,
       settings,
       pricingLoaded,
+      pricingError,
       refreshPricing,
       getPackageBySlug,
       authReady,

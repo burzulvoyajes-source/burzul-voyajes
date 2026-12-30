@@ -17,12 +17,13 @@ import { Link } from 'react-router-dom';
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   limit,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import CrmPanel, { CrmLead, CrmSource, CrmStatus } from '../components/CrmPanel';
@@ -116,6 +117,7 @@ export default function AdminPage() {
     packages,
     ratesMap,
     settings,
+    pricingError,
     refreshPricing,
     authReady,
     user,
@@ -194,10 +196,9 @@ export default function AdminPage() {
   const loadSavedCosting = useCallback(async (slug: string) => {
     if (!isAdmin) return;
     try {
-      const snap = await getDocs(query(collection(db, 'costingPresets'), limit(25)));
-      const found = snap.docs.find((d) => d.id === slug);
-      if (found) {
-        const d = found.data();
+      const snap = await getDoc(doc(db, 'costingPresets', slug));
+      if (snap.exists()) {
+        const d = snap.data();
         setCosting((prev) => ({
           ...prev,
           slug,
@@ -221,13 +222,20 @@ export default function AdminPage() {
     setBusyKey('load-enquiries');
     const path = 'enquiries';
     try {
-      const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
+      const q = query(
+        collection(db, path),
+        where('status', 'in', [...VALID_CRM_STATUSES]),
+        limit(100),
+      );
       const snap = await getDocs(q);
-      const list: CrmLead[] = snap.docs.map((docSnap) => {
+      const withMs: Array<{ ms: number; lead: CrmLead }> = snap.docs.map((docSnap) => {
         const d = docSnap.data();
         let dateStr = '';
+        let ms = 0;
         if (d.createdAt && typeof d.createdAt.toDate === 'function') {
-          dateStr = d.createdAt.toDate().toLocaleString('en-IN', {
+          const dt = d.createdAt.toDate() as Date;
+          ms = dt.getTime();
+          dateStr = dt.toLocaleString('en-IN', {
             day: 'numeric',
             month: 'short',
             hour: '2-digit',
@@ -243,26 +251,30 @@ export default function AdminPage() {
           ? (rawStatus as CrmStatus)
           : 'new';
         return {
-          id: docSnap.id,
-          name: String(d.name ?? ''),
-          phone: String(d.phone ?? ''),
-          email: String(d.email ?? ''),
-          destination: String(d.destination ?? ''),
-          hotelCategory: String(d.hotelCategory ?? ''),
-          vehicle: String(d.vehicle ?? ''),
-          travelDate: String(d.travelDate ?? ''),
-          guests: String(d.guests ?? ''),
-          message: String(d.message ?? ''),
-          source,
-          status,
-          followUpDate: String(d.followUpDate ?? ''),
-          quotedAmount: Number.isFinite(Number(d.quotedAmount)) ? Math.max(0, Number(d.quotedAmount)) : 0,
-          advancePaid: Number.isFinite(Number(d.advancePaid)) ? Math.max(0, Number(d.advancePaid)) : 0,
-          staffNotes: String(d.staffNotes ?? ''),
-          createdAtLabel: dateStr,
+          ms,
+          lead: {
+            id: docSnap.id,
+            name: String(d.name ?? ''),
+            phone: String(d.phone ?? ''),
+            email: String(d.email ?? ''),
+            destination: String(d.destination ?? ''),
+            hotelCategory: String(d.hotelCategory ?? ''),
+            vehicle: String(d.vehicle ?? ''),
+            travelDate: String(d.travelDate ?? ''),
+            guests: String(d.guests ?? ''),
+            message: String(d.message ?? ''),
+            source,
+            status,
+            followUpDate: String(d.followUpDate ?? ''),
+            quotedAmount: Number.isFinite(Number(d.quotedAmount)) ? Math.max(0, Number(d.quotedAmount)) : 0,
+            advancePaid: Number.isFinite(Number(d.advancePaid)) ? Math.max(0, Number(d.advancePaid)) : 0,
+            staffNotes: String(d.staffNotes ?? ''),
+            createdAtLabel: dateStr,
+          },
         };
       });
-      setEnquiries(list);
+      withMs.sort((a, b) => b.ms - a.ms);
+      setEnquiries(withMs.map((entry) => entry.lead));
       setEnquiriesLoaded(true);
     } catch (error) {
       try {
@@ -703,6 +715,14 @@ export default function AdminPage() {
         ) : (
           <>
             {/* Status Notice */}
+            {pricingError && (
+              <div
+                role="alert"
+                className="rounded-xl px-4 py-3 font-label text-label-sm bg-error/10 text-error border border-error/40"
+              >
+                Could not load live rates from database: {pricingError}
+              </div>
+            )}
             {notice && (
               <div
                 role="status"
@@ -872,8 +892,7 @@ export default function AdminPage() {
                   </div>
                   <p className="font-body text-body-sm text-on-surface-variant">
                     Blended hike uses 50% Hotel + 30% Cab + 20% Meal against your normal base
-                    rates. Saved rates update this site immediately (push to GitHub once so{' '}
-                    <strong>burzulvoyajes.netlify.app</strong> gets this Admin system too).
+                    rates. Saved rates update this website immediately for every visitor.
                   </p>
                 </section>
 
@@ -883,7 +902,7 @@ export default function AdminPage() {
                     <div>
                       <h2 className="font-title text-title-lg text-navy">Live Package Prices</h2>
                       <p className="font-body text-body-sm text-on-surface-variant">
-                        Every change updates your live website instantly.
+                        Change any ₹ price below, then click <strong>Save</strong> (or <strong>Save All 7 Rates</strong>).
                       </p>
                     </div>
                     <button
@@ -899,18 +918,34 @@ export default function AdminPage() {
 
                   <div className="flex flex-col gap-4">
                     {packages.map((pkg) => {
-                      const draft = draftRates[pkg.slug] ?? DEFAULT_PACKAGE_RATES[pkg.slug];
+                      const live = ratesMap[pkg.slug] ?? DEFAULT_PACKAGE_RATES[pkg.slug];
+                      const draft = draftRates[pkg.slug] ?? live;
+                      const liveLabel = formatRateLabel(live);
                       const preview = formatRateLabel(draft);
+                      const hasUnsaved =
+                        draft.priceAmount !== live.priceAmount ||
+                        draft.priceUnit !== live.priceUnit ||
+                        draft.onRequest !== live.onRequest ||
+                        (draft.customNote ?? '').trim() !== (live.customNote ?? '').trim();
                       return (
                         <article
                           key={pkg.slug}
-                          className="rounded-xl bg-surface-container-low border border-outline-variant/60 p-4 flex flex-col gap-3"
+                          className={`rounded-xl border p-4 flex flex-col gap-3 ${
+                            hasUnsaved
+                              ? 'bg-amber-50/50 border-amber-300'
+                              : 'bg-surface-container-low border-outline-variant/60'
+                          }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <h3 className="font-title text-title-md text-navy">{pkg.title}</h3>
                               <p className="font-label text-label-sm text-royal-blue">
-                                Live preview: {preview}
+                                Saved live: {liveLabel}
+                                {hasUnsaved && (
+                                  <span className="ml-2 text-amber-800">
+                                    • Unsaved: {preview} (click Save!)
+                                  </span>
+                                )}
                               </p>
                             </div>
                             <label className="inline-flex items-center gap-2 font-label text-label-sm text-navy cursor-pointer bg-white px-3 py-1.5 rounded-full border border-outline-variant">
