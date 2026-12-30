@@ -25,7 +25,7 @@ export default function AboutPage() {
     <main className="flex-1">
       <PageMeta
         title="About Burzul Voyajes — Srinagar, Kashmir"
-        description="Learn about Burzul Voyajes in Saidpora Eidgah, Srinagar, led by Proprietor Husafa Ibni Bilal. Transparent inclusions and local Kashmir & Ladakh travel planning."
+        description="Learn about Burzul Voyajes in Saidpora Eidgah, Srinagar. Transparent inclusions and local Kashmir & Ladakh travel planning."
       />
       {/* Banner */}
       <section className="relative bg-navy text-white overflow-hidden">
@@ -44,7 +44,7 @@ export default function AboutPage() {
             About Burzul Voyajes
           </h1>
           <p className="font-body text-body-md text-white/90 max-w-xl">
-            {BRAND.tagline} — based in Srinagar, Kashmir, led by Proprietor {BRAND.proprietor}.
+            {BRAND.tagline} — based in Srinagar, Kashmir.
           </p>
         </div>
       </section>
@@ -117,9 +117,6 @@ export default function AboutPage() {
           <div className="rounded-xl bg-white border border-outline-variant/70 p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex flex-col gap-2">
               <h3 className="font-title text-title-lg text-navy">{BRAND.deskHeading}</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                Proprietor: {BRAND.proprietor}
-              </p>
               <a
                 href={BRAND.googleMapsUrl}
                 target="_blank"

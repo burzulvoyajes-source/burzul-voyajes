@@ -21,8 +21,7 @@ export const BRAND = {
   googleMapsEmbedUrl:
     'https://maps.google.com/maps?q=Saidpora+Eidgah,+Srinagar+190011,+Jammu+and+Kashmir&t=&z=15&ie=UTF8&iwloc=&output=embed',
   paymentQrImage: '/assets/aistudio/image_1fc4361f.png',
-  proprietor: 'Husafa Ibni Bilal',
-  footerCredit: 'Burzul Voyajes — Srinagar, Kashmir • Proprietor: Husafa Ibni Bilal',
+  footerCredit: 'Burzul Voyajes — Srinagar, Kashmir',
 } as const;
 
 export const NAV_LINKS = [

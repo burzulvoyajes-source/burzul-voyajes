@@ -295,14 +295,6 @@ export default function ContactPage() {
               </Link>
             </div>
           </div>
-
-          <div className="rounded-xl bg-surface-container-low border border-outline-variant/60 p-5 flex flex-col gap-1.5">
-            <h3 className="font-title text-title-md text-navy">Proprietor</h3>
-            <p className="font-body text-body-md text-on-surface-variant">{BRAND.proprietor}</p>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              Burzul Voyajes — Srinagar, Kashmir
-            </p>
-          </div>
         </div>
 
         {/* Enquiry Form */}
